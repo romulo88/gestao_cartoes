@@ -43,6 +43,10 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/cadastro",
+                                // "Manter conectado": o token de aparelho vai no corpo
+                                // (validado em AparelhoService), não há JWT ainda.
+                                "/api/auth/aparelho/renovar",
+                                "/api/auth/aparelho/sair",
                                 // Painel somente leitura via link (token próprio no header,
                                 // validado em CompartilhamentoService.resolver).
                                 "/api/publico/**",

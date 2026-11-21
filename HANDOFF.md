@@ -20,7 +20,8 @@ Romulo: recadastrar tudo no sistema novo, sem importar a planilha).
   (campo `primeiraFatura`), como o Romulo já fazia na planilha.
 - Cada compra **grava** suas parcelas (tabela `parcelas`), não recalcula na leitura.
 - O sistema **não registra pagamento** de fatura: "Aberta / Fechada / Venceu" é só calendário.
-- Sessão em `localStorage` (uso pessoal), token de 7 dias renovado a cada dia de uso.
+- ~~Sessão em `localStorage` (uso pessoal), token de 7 dias~~ → desde a v10 (21/11): mesmo
+  controle do condomínio - `sessionStorage` + 15 min de inatividade (ver v10 abaixo).
 - Produção em `cartoes.romtechsolucoes.com.br`, projeto Compose separado (`/opt/cartoes`).
 - Portas locais 5433/8081/3001 para coexistir com o Commander.
 
@@ -218,3 +219,50 @@ Esboço da tela do mês aprovado pelo Romulo em 21/11 ("pode codar").
   antes não vira "atrasado").
 - Em aberto: no celular, descrições longas ainda cortam um pouco na tela do mês; Fase 2
   (meta por categoria + projeção) e Fase 3 (OFX) conforme o plano acima.
+
+## v10 - controle de sessão igual ao condomínio (21/11, pedido do Romulo)
+
+Portado do condomínio-gestao (v199), menos a senha por conversa privada (não existe aqui):
+- **15 min de INATIVIDADE**: `jwt.expiracao-ms` 7 dias → 15 min (900000). Enquanto a pessoa
+  usa a tela, `useRenovacaoSessao` (no `AppShell`) renova via `POST /api/auth/renovar`, no
+  máximo a cada 3 min, só com atividade real (clique, tecla, toque, mouse, rolagem) -
+  chamadas automáticas não renovam. Prazo efetivo: 12 a 15 min. Aba em segundo plano
+  confere ao voltar (`visibilitychange`).
+- **Fechar o navegador encerra a sessão**: `sessionStorage` em vez de `localStorage`; a sessão
+  antiga em `localStorage` é apagada ao carregar (`limparSessaoLegada`). Consequência:
+  abrir em aba nova ou reabrir o app (PWA) no celular pede login de novo.
+- **Token estável x token do servidor** (mesma armadilha do condomínio): `Sessao.token` é o do
+  LOGIN e não muda (telas dependem de `[sessao]`); o token que vai ao servidor fica em
+  `cartoes:token` com `obtidoEm` (relógio local) e `chamar` em `api.ts` usa `tokenAtual`.
+- Token recusado pelo servidor (401) → sessão apagada → login (já existia).
+- "Manter conectado": não existia no cartões, nada a remover. Link compartilhado (`/ver`)
+  não usa sessão e não muda.
+- Verificado: token do login com 15 min; `/renovar` devolve token novo; adulterado/sem token
+  401. No navegador: sessão legada apagada; login grava só em `sessionStorage`; renovação
+  troca o token do servidor sem mexer em `Sessao.token`; 16 min sem renovar → login; token
+  adulterado → login na próxima chamada; `/ver` independente.
+- Limite (igual ao condomínio): o servidor não revoga token antes de vencer ("Sair" só
+  apaga no navegador); 15 min limita o estrago de um token vazado.
+
+## v11 - "Manter conectado" (21/11, pedido do Romulo: "uso pessoal, não corporativo")
+
+- Caixa no login, **desmarcada por padrão**: sem ela, vale o controle da v10 (sessionStorage,
+  15 min de inatividade). Com ela: sessão em `localStorage` + **token de aparelho de 30 dias**
+  (janela deslizante desde o último uso), registrado em `aparelhos_conectados` (V5, só o
+  SHA-256, mesmo gerador dos links de compartilhamento). O token de acesso CONTINUA de 15 min;
+  vencido, o app troca o de aparelho por um novo sem pedir senha (`renovarPeloAparelho` em
+  `api.ts`: no hook de renovação e no 401 de qualquer chamada, que é repetida uma vez; uma
+  troca por vez). Sem rede não desloga; aparelho recusado, desloga.
+- "Sair" apaga o aparelho no servidor; Minha conta ganhou "Aparelhos conectados" (descrição
+  tirada do User-Agent, "este aparelho", desconectar um ou todos); trocar a senha desconecta
+  todos. Máx. 20 por usuário (o mais antigo sai). Faxina diária dos vencidos (03:30).
+- Bug achado no teste e corrigido: o 401 do aparelho vencido desfazia (rollback) o delete do
+  registro - `noRollbackFor = UnauthorizedException` em `AparelhoService.usar`.
+- Verificado: `mvn test` 30/30 (+ `RegraAparelhoTest`); API (login normal sem aparelho; com
+  "manter", banco só com hash e 30 dias; renovar OK; token de aparelho não vale como JWT;
+  falso/sair/vencido/troca de senha → 401); navegador (caixa desmarcada; login marcado grava só
+  em localStorage; app reaberto com token vencido e recusado segue no painel com token novo;
+  lista com "este aparelho"; Sair limpa o navegador e o servidor).
+- Risco aceito: com a opção marcada, quem desbloquear o aparelho vê os gastos (só ver - o
+  sistema não movimenta dinheiro); token de aparelho em localStorage. Mitigação: desconectar
+  pela lista, troca de senha.

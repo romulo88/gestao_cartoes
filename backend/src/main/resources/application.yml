@@ -38,6 +38,8 @@ springdoc:
 # ⚠️ Default só para dev local. Em produção JWT_SECRET vem do .env da VPS (32+ bytes aleatórios).
 jwt:
   secret: ${JWT_SECRET:dev-only-secret-troque-isso-em-producao-cartoes-1234567890}
-  # 7 dias: uso pessoal, quase sempre no próprio celular/computador. O frontend renova o
-  # token enquanto o app está em uso.
-  expiracao-ms: 604800000
+  # 15 minutos de INATIVIDADE (mesmo controle do Commander/condomínio, pedido do Romulo em
+  # 21/11/2026; antes eram 7 dias). Não é a duração total: enquanto a pessoa usa a tela, o
+  # frontend renova o token (POST /api/auth/renovar - ver use-renovacao-sessao.ts).
+  # O frontend espelha esse valor em VALIDADE_TOKEN_MS (lib/session.ts).
+  expiracao-ms: 900000

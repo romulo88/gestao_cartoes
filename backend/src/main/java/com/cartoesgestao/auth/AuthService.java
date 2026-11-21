@@ -24,16 +24,19 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final CategoriaService categoriaService;
+    private final AparelhoService aparelhoService;
 
     public AuthService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            CategoriaService categoriaService) {
+            CategoriaService categoriaService,
+            AparelhoService aparelhoService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.categoriaService = categoriaService;
+        this.aparelhoService = aparelhoService;
     }
 
     /** Autocadastro aberto (é um SaaS): cria a conta já com as categorias padrão e devolve
@@ -51,24 +54,38 @@ public class AuthService {
         usuario.setUltimoLogin(LocalDateTime.now());
         usuarioRepository.save(usuario);
         categoriaService.criarPadrao(usuario.getId());
-        return sessao(usuario);
+        return sessao(usuario, null, null);
     }
 
+    /** Com {@code manterConectado}, devolve também o token de aparelho (só nesta resposta). */
     @Transactional
-    public SessaoResponse login(LoginRequest req) {
+    public SessaoResponse login(LoginRequest req, String userAgent) {
         Usuario usuario = usuarioRepository.findByEmail(req.email().trim())
                 .filter(u -> passwordEncoder.matches(req.senha(), u.getSenhaHash()))
                 // Mesma mensagem para e-mail inexistente e senha errada: não revela quem tem conta.
                 .orElseThrow(() -> new UnauthorizedException("E-mail ou senha inválidos"));
         usuario.setUltimoLogin(LocalDateTime.now());
-        return sessao(usuario);
+        if (Boolean.TRUE.equals(req.manterConectado())) {
+            AparelhoService.Conectado c = aparelhoService.conectar(usuario.getId(), userAgent);
+            return sessao(usuario, c.token(), c.aparelho().getId());
+        }
+        return sessao(usuario, null, null);
     }
 
     @Transactional(readOnly = true)
     public SessaoResponse renovar(Integer usuarioId) {
-        return sessao(buscar(usuarioId));
+        return sessao(buscar(usuarioId), null, null);
     }
 
+    /** Token de acesso novo a partir do token de aparelho ("Manter conectado"). */
+    @Transactional(noRollbackFor = UnauthorizedException.class)
+    public SessaoResponse renovarPorAparelho(String tokenAparelho) {
+        AparelhoConectado a = aparelhoService.usar(tokenAparelho);
+        return sessao(buscar(a.getUsuarioId()), null, a.getId());
+    }
+
+    /** Trocar a senha desconecta todos os aparelhos com "Manter conectado" (inclusive este:
+     * ele segue logado até a inatividade, depois pede a senha nova). */
     @Transactional
     public void trocarSenha(Integer usuarioId, TrocarSenhaRequest req) {
         Usuario usuario = buscar(usuarioId);
@@ -76,6 +93,7 @@ public class AuthService {
             throw new InvalidRequestException("Senha atual incorreta");
         }
         usuario.setSenhaHash(passwordEncoder.encode(req.novaSenha()));
+        aparelhoService.desconectarTodos(usuarioId);
     }
 
     private Usuario buscar(Integer usuarioId) {
@@ -83,7 +101,7 @@ public class AuthService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
     }
 
-    private SessaoResponse sessao(Usuario u) {
-        return new SessaoResponse(jwtService.gerarToken(u), u.getId(), u.getNome(), u.getEmail());
+    private SessaoResponse sessao(Usuario u, String tokenAparelho, Integer aparelhoId) {
+        return new SessaoResponse(jwtService.gerarToken(u), u.getId(), u.getNome(), u.getEmail(), tokenAparelho, aparelhoId);
     }
 }

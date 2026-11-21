@@ -126,6 +126,24 @@ Tela **Orçamento** (o mês: previsto x realizado), **Contas** (saldo + extrato 
 - **Transferência** e **ajuste de saldo** ("o banco diz X": grava a diferença) entram no
   saldo e no extrato, nunca no orçamento.
 
+## Sessão e "Manter conectado"
+
+Mesmo controle do Commander/condomínio, com uma opção a mais por ser de uso pessoal
+(`frontend/src/lib/session.ts`, `use-renovacao-sessao.ts`; `backend/.../auth/`):
+
+- **Token de acesso de 15 min** (`jwt.expiracao-ms`), renovado em `POST /api/auth/renovar`
+  enquanto há atividade real na tela (no máximo a cada 3 min). `Sessao.token` (o do login)
+  fica estável; o token que vai ao servidor é guardado à parte e resolvido em `chamar`.
+- **Login normal**: tudo em `sessionStorage` - fechar o navegador ou 15 min sem uso desloga.
+- **"Manter conectado"** (caixa no login, desmarcada por padrão): tudo em `localStorage` + um
+  **token de aparelho** de 30 dias desde o último uso (`aparelhos_conectados`, só o SHA-256).
+  Token de acesso vencido → `POST /api/auth/aparelho/renovar` troca o de aparelho por um novo
+  (no hook e no 401 de qualquer chamada, que é repetida uma vez). O token de aparelho NÃO
+  serve como JWT. Sem rede, não desloga; aparelho recusado (desconectado/vencido), desloga.
+- **Sair** num aparelho conectado apaga o registro no servidor (`/api/auth/aparelho/sair`).
+  **Minha conta → Aparelhos conectados** lista e desconecta um ou todos. **Trocar a senha
+  desconecta todos** (este aparelho segue logado até a inatividade). Máx. 20 por usuário.
+
 ## Compartilhar o painel (link somente leitura)
 
 Em **Minha conta → Compartilhar painel** o usuário cria links com nome ("Esposa") para
@@ -147,7 +165,9 @@ página `frontend/src/app/ver`).
 | Método | Caminho | |
 |---|---|---|
 | POST | `/api/auth/cadastro`, `/api/auth/login` | públicos; devolvem o token |
-| POST | `/api/auth/renovar`, `/api/auth/trocar-senha` | |
+| POST | `/api/auth/renovar`, `/api/auth/trocar-senha` | trocar senha desconecta os aparelhos |
+| POST | `/api/auth/aparelho/renovar`, `/api/auth/aparelho/sair` | públicos; token de aparelho no corpo |
+| GET/DELETE | `/api/auth/aparelhos`, `DELETE /api/auth/aparelhos/{id}` | aparelhos com "Manter conectado" |
 | GET/POST/PUT/DELETE | `/api/cartoes`, `/api/categorias` | CRUD do usuário logado |
 | GET | `/api/categorias/sugestao?descricao=` | categoria sugerida (ver abaixo) |
 | GET | `/api/compras?cartaoId&categoriaId&busca&emAberto&pagina` | 30 por página |
