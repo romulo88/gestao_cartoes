@@ -32,6 +32,14 @@ public interface MovimentoRepository extends JpaRepository<Movimento, Integer> {
             """)
     List<Movimento> pendentes(@Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
 
+    /** Pagos/recebidos pelo usuário no período, em qualquer conta (painel: últimos dias). */
+    @EntityGraph(attributePaths = {"categoria", "conta"})
+    @Query("""
+            select m from Movimento m
+             where m.usuarioId = :usuarioId and m.pagoEm is not null and m.pagoEm between :de and :ate
+            """)
+    List<Movimento> pagosDoUsuario(@Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
+
     /** Pagos/recebidos numa conta no período (extrato). */
     @EntityGraph(attributePaths = {"categoria"})
     @Query("""

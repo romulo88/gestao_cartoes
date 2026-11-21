@@ -11,6 +11,13 @@ public interface TransferenciaRepository extends JpaRepository<Transferencia, In
 
     Optional<Transferencia> findByIdAndUsuarioId(Integer id, Integer usuarioId);
 
+    /** Transferências do usuário no período (painel: últimos dias). */
+    @Query("""
+            select t from Transferencia t join fetch t.origem join fetch t.destino
+             where t.usuarioId = :usuarioId and t.data between :de and :ate
+            """)
+    List<Transferencia> doUsuario(@Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
+
     @Query("""
             select t from Transferencia t join fetch t.origem join fetch t.destino
              where (t.origem.id = :contaId or t.destino.id = :contaId) and t.data between :de and :ate

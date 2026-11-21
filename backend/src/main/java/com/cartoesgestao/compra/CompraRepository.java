@@ -14,6 +14,10 @@ public interface CompraRepository extends JpaRepository<Compra, Integer>, JpaSpe
     @EntityGraph(attributePaths = {"cartao", "categoria", "parcelas"})
     Optional<Compra> findByIdAndUsuarioId(Integer id, Integer usuarioId);
 
+    /** Compras feitas no período (painel: últimos dias). */
+    @EntityGraph(attributePaths = {"cartao", "categoria"})
+    List<Compra> findByUsuarioIdAndDataCompraBetween(Integer usuarioId, java.time.LocalDate de, java.time.LocalDate ate);
+
     boolean existsByCartaoId(Integer cartaoId);
 
     /** [descricao, categoriaId] das compras categorizadas, mais recentes primeiro - base da

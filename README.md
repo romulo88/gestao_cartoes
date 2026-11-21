@@ -179,6 +179,7 @@ página `frontend/src/app/ver`).
 | POST/DELETE | `/api/transferencias`, `DELETE /api/ajustes/{id}` | |
 | POST/PUT/DELETE | `/api/movimentos` | `POST/DELETE /{id}/pagamento` = Paguei/Recebi e desfazer |
 | GET/POST/PUT/DELETE | `/api/contas-fixas` | receitas/despesas mensais |
+| GET | `/api/dashboard/recentes?dias=7` | painel "Últimos 7 dias": compras, receitas/despesas pagas, faturas pagas, transferências (1-31 dias) |
 | GET | `/api/orcamento?mes=2026-12` | tela do mês (gera as contas fixas pendentes antes) |
 | POST/DELETE | `/api/orcamento/faturas/{cartaoId}/{mes}/pagamento` | pagar fatura / desfazer |
 | GET/POST/DELETE | `/api/compartilhamentos` | links do painel; o POST devolve o token uma única vez |

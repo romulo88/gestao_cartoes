@@ -285,3 +285,19 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - **Atualização (mesmo dia):** o Romulo trocou o nome para **Minhas finanças** (sem "Romtech"
   no nome; o rodapé do login segue com "Romtech Soluções"). PWA `short_name` também
   "Minhas finanças".
+
+## v13 - painel: saldos no topo, sem "limite livre", "Últimos 7 dias" (21/11, pedido do Romulo)
+
+- Topo do painel: "Saldo nas contas hoje" (total das contas ativas) + uma pílula por conta
+  com o saldo, levando ao extrato. Sem contas: link para cadastrar.
+- Saiu o cartão "Limite livre (todos os cartões)" - não é relevante no painel (pedido). A
+  barra de limite DENTRO de cada cartão continua (não foi pedido tirar).
+- Nova seção "Últimos 7 dias" (hoje e os 6 anteriores), agrupada por dia (Hoje/Ontem/"qui,
+  19/11"), com "saiu X · entrou Y" e "Ver tudo" a partir de 10 itens. Backend
+  `GET /api/dashboard/recentes?dias=` (`AtividadeService`): compras pela data da compra,
+  receitas/despesas PAGAS pela data do pagamento, faturas pagas, transferências. Pendentes e
+  ajustes de saldo ficam de fora.
+- O link compartilhado (`/ver`) NÃO mostra saldos nem os últimos 7 dias (o `PainelVisao` só
+  mostra essas seções quando recebe `contas`/`recentes`) - ampliar é decisão do Romulo.
+- Verificado: endpoint na conta de teste (itens/ordem/limites de dias, 401 sem login);
+  navegador desktop e celular (sem estouro de largura).

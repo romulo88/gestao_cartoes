@@ -17,6 +17,13 @@ public interface PagamentoFaturaRepository extends JpaRepository<PagamentoFatura
             """)
     List<PagamentoFatura> doPeriodo(@Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
 
+    /** Pagamentos feitos pelo usuário no período, pela data do pagamento (painel: últimos dias). */
+    @Query("""
+            select p from PagamentoFatura p join fetch p.conta join fetch p.cartao
+             where p.usuarioId = :usuarioId and p.dataPagamento between :de and :ate
+            """)
+    List<PagamentoFatura> pagosNoPeriodo(@Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
+
     /** Pagamentos que saíram de uma conta no período (extrato). */
     @Query("""
             select p from PagamentoFatura p join fetch p.cartao
