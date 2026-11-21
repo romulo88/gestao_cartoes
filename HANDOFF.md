@@ -266,3 +266,22 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Risco aceito: com a opção marcada, quem desbloquear o aparelho vê os gastos (só ver - o
   sistema não movimenta dinheiro); token de aparelho em localStorage. Mitigação: desconectar
   pela lista, troca de senha.
+
+## v12 - novo nome e tela de login (21/11, pedido do Romulo)
+
+- Produto renomeado para **Romtech Orçamento** (escolha do Romulo entre Finanças/Orçamento/
+  manter): `NOME_PRODUTO` em `lib/marca.ts` (login, topo, aba, link compartilhado), PWA
+  `short_name` "Orçamento", descrição do site. Ícone da marca virou uma carteira
+  (`IconeMarca`, no lugar de `IconeCartao`).
+- Login/cadastro (`AuthLayout`): painel lateral com "O dinheiro da casa, num lugar só." e três
+  destaques (orçamento do mês, saldo das contas, cartões sem surpresa); embaixo da marca, uma
+  linha "Contas, orçamento do mês e cartões de crédito" (aparece também no celular, onde o
+  painel lateral some).
+- NÃO mudou: pasta `cartoes-gestao`, repositórios `gestao_cartoes*`, domínio
+  `cartoes.romtechsolucoes.com.br`, chaves `cartoes:*` do storage (mudar desconectaria todo mundo).
+- Quem já instalou o app no celular pode precisar reinstalar para o ícone/nome novos.
+- Nota técnica: fechar o `next dev` no meio de uma escrita corrompeu `.next/dev/types`
+  (tsc acusou erro em arquivo gerado); resolvido apagando a pasta e rodando `npx next typegen`.
+- **Atualização (mesmo dia):** o Romulo trocou o nome para **Minhas finanças** (sem "Romtech"
+  no nome; o rodapé do login segue com "Romtech Soluções"). PWA `short_name` também
+  "Minhas finanças".

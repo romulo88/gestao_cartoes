@@ -1,7 +1,8 @@
 # cartoes-gestao
 
-Controle de gastos e parcelas de cartões de crédito - SaaS multiusuário da Romtech
-(nome provisório **Romtech Cartões**, troca em `frontend/src/lib/marca.ts`).
+Orçamento da casa - contas, receitas, despesas e cartões de crédito - SaaS multiusuário da
+Romtech, chamado **Minhas finanças** (era "Romtech Cartões" até 21/11/2026; o nome mora em
+`frontend/src/lib/marca.ts`). Pasta, repositórios e domínio mantêm o nome "cartões".
 Ver [`HANDOFF.md`](HANDOFF.md) para o estado do projeto e [`DEPLOY.md`](DEPLOY.md) para produção.
 
 ## Stack
