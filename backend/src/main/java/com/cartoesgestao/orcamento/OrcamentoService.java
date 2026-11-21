@@ -109,10 +109,11 @@ public class OrcamentoService {
         }
 
         BigDecimal receitasPrevisto = soma(receitas.stream().map(MovimentoResponse::valor).toList());
-        BigDecimal receitasRealizado = soma(receitas.stream().filter(r -> r.pagoEm() != null).map(MovimentoResponse::valor).toList());
+        // Realizado = já efetivado até hoje (avulso com data futura é agendado, ainda não conta).
+        BigDecimal receitasRealizado = soma(receitas.stream().filter(r -> efetivado(r, hoje)).map(MovimentoResponse::valor).toList());
         BigDecimal despesasPrevisto = soma(despesas.stream().map(MovimentoResponse::valor).toList())
                 .add(soma(faturas.stream().map(f -> f.pagamento() != null ? f.pagamento().valor() : f.total()).toList()));
-        BigDecimal despesasRealizado = soma(despesas.stream().filter(d -> d.pagoEm() != null).map(MovimentoResponse::valor).toList())
+        BigDecimal despesasRealizado = soma(despesas.stream().filter(d -> efetivado(d, hoje)).map(MovimentoResponse::valor).toList())
                 .add(soma(faturas.stream().filter(f -> f.pagamento() != null).map(f -> f.pagamento().valor()).toList()));
 
         Resumo atrasados = new Resumo(0, BigDecimal.ZERO);
@@ -221,6 +222,10 @@ public class OrcamentoService {
 
     private static Ref ref(Conta c) {
         return new Ref(c.getId(), c.getNome(), c.getCor());
+    }
+
+    private static boolean efetivado(MovimentoResponse m, LocalDate hoje) {
+        return m.pagoEm() != null && !m.pagoEm().isAfter(hoje);
     }
 
     private static BigDecimal soma(java.util.Collection<BigDecimal> valores) {

@@ -17,8 +17,8 @@ public final class MovimentoDtos {
     }
 
     /**
-     * POST e PUT. {@code contaId} vazio = conta padrão. {@code pagoEm} preenchido = já nasce
-     * pago (Pix, débito).
+     * POST e PUT. {@code contaId} vazio = conta padrão. Avulso: efetivado na data do
+     * {@code vencimento} ({@code pagoEm} ignorado). Mês de conta fixa: {@code pagoEm} vale.
      */
     public record MovimentoRequest(
             @NotNull TipoMovimento tipo,

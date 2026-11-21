@@ -107,8 +107,11 @@ Tela **Orçamento** (o mês: previsto x realizado), **Contas** (saldo + extrato 
   do PAGAMENTO, não do vencimento). Uma conta **padrão** (a primeira nasce padrão) vem
   pré-escolhida em pagamentos e Pix/débito. Com histórico, a conta só pode ser desativada.
 - **Movimentos** = receitas e despesas de conta ("movimentos" para não confundir com a tela
-  Lançamentos, que é do cartão). `pago_em` vazio = pendente; "Paguei"/"Recebi" grava data,
-  valor (corrigível) e conta. Pix/débito avulso já nasce pago.
+  Lançamentos, que é do cartão). **Avulso** (Pix, débito, depósito)
+  entra no saldo na própria data, sem "Paguei"/"Recebi" (data futura = agendado: entra no
+  saldo quando chegar o dia; não conta no realizado do mês antes disso). Só os meses de
+  **conta fixa** nascem pendentes (`pago_em` vazio) e esperam o "Paguei"/"Recebi", que grava
+  data, valor (corrigível) e conta. Transferências já eram instantâneas.
 - **Contas fixas** geram o movimento PENDENTE do mês atual e do seguinte (ao subir, todo dia
   00:10 e ao abrir a tela do mês). Cada mês é gerado **uma vez só** (`gerado_ate`): excluir
   "a luz deste mês" não a faz voltar. Editar a fixa atualiza os pendentes do mês atual em
@@ -177,7 +180,7 @@ página `frontend/src/app/ver`).
 | GET/POST/PUT/DELETE | `/api/recorrencias` | assinaturas/anuidades; POST/PUT já geram as cobranças vencidas |
 | GET/POST/PUT/DELETE | `/api/contas` | com o saldo de hoje; `GET /{id}/extrato?mes=`, `POST /{id}/ajustes` |
 | POST/DELETE | `/api/transferencias`, `DELETE /api/ajustes/{id}` | |
-| POST/PUT/DELETE | `/api/movimentos` | `POST/DELETE /{id}/pagamento` = Paguei/Recebi e desfazer |
+| POST/PUT/DELETE | `/api/movimentos` | `POST/DELETE /{id}/pagamento` = Paguei/Recebi e desfazer (desfazer só em conta fixa) |
 | GET/POST/PUT/DELETE | `/api/contas-fixas` | receitas/despesas mensais |
 | GET | `/api/dashboard/recentes?dias=7` | painel "Últimos 7 dias": compras, receitas/despesas pagas, faturas pagas, transferências (1-31 dias) |
 | GET | `/api/orcamento?mes=2026-12` | tela do mês (gera as contas fixas pendentes antes) |

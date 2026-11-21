@@ -301,3 +301,24 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   mostra essas seções quando recebe `contas`/`recentes`) - ampliar é decisão do Romulo.
 - Verificado: endpoint na conta de teste (itens/ordem/limites de dias, 401 sem login);
   navegador desktop e celular (sem estouro de largura).
+
+## v14 - avulso entra na hora, sem "Recebi"/"Paguei" (21/11, pedido do Romulo)
+
+- Achado do Romulo: lançou R$ 40 de receita e o saldo não subiu (ficou pendente esperando o
+  "Recebi"). Decisão dele: Pix, débito, receitas e transferências acontecem na hora na vida
+  real - o clique a mais não faz sentido.
+- Agora a receita/despesa **avulsa** é efetivada na própria data (`MovimentoService.aplicar`
+  grava `pago_em = vencimento`; o formulário chama o campo de "Data", sem a caixa "Já
+  recebi"). Data futura = **agendado** (chip azul "◷ Agendado 26/11"): entra no saldo no dia
+  (a consulta de saldo já corta em `:ate`), conta no saldo previsto do fim do mês e fica fora
+  do realizado até lá. Avulso exige conta (padrão pré-selecionada). Desfazer pagamento de
+  avulso → 400 (editar ou excluir).
+- Decisão minha, sem pergunta (revisar se discordar): os meses de **conta fixa** (salário,
+  luz, aluguel) continuam pendentes com "Recebi"/"Paguei" - são previsão; valor e data reais
+  podem mudar. Transferências já eram instantâneas.
+- Migration `V6__avulsos_efetivados.sql`: avulsos pendentes viram efetivados no vencimento
+  (sem conta → conta padrão; sem conta padrão, ficam). Local: V6 aplicada, 0 linhas afetadas
+  (backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V6-*.sql`).
+- Verificado: `mvn test` OK; API (avulso hoje → saldo sobe na hora; futuro → saldo de hoje não
+  muda, previsto do fim do mês sim; conta fixa pendente; sem conta → 400; desfazer → 400;
+  editar mantém efetivado); navegador desktop e celular.

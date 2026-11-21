@@ -80,6 +80,9 @@ public class MovimentoService {
     @Transactional
     public MovimentoResponse desfazerPagamento(Integer usuarioId, Integer id) {
         Movimento m = carregar(usuarioId, id);
+        if (m.getRecorrenteId() == null) {
+            throw new InvalidRequestException("Lançamento avulso entra na própria data; para desfazer, exclua ou edite");
+        }
         m.setPagoEm(null);
         return resposta(usuarioId, m);
     }
@@ -102,9 +105,13 @@ public class MovimentoService {
         m.setVencimento(req.vencimento());
         Conta conta = req.contaId() != null ? contaService.buscar(usuarioId, req.contaId())
                 : contaService.padrao(usuarioId).orElse(null);
-        if (req.pagoEm() != null && conta == null) throw semConta();
+        // Avulso (Pix, débito, depósito) acontece na hora: entra no saldo na própria data, sem
+        // "Paguei"/"Recebi". Data futura = agendado (entra no saldo quando chegar o dia).
+        // Só os meses de conta fixa ficam pendentes esperando a confirmação.
+        LocalDate pagoEm = m.getRecorrenteId() == null ? req.vencimento() : req.pagoEm();
+        if (pagoEm != null && conta == null) throw semConta();
         m.setConta(conta);
-        m.setPagoEm(req.pagoEm());
+        m.setPagoEm(pagoEm);
         m.setObservacao(req.observacao() == null || req.observacao().isBlank() ? null : req.observacao().trim());
     }
 
