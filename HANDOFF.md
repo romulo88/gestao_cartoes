@@ -322,3 +322,17 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Verificado: `mvn test` OK; API (avulso hoje → saldo sobe na hora; futuro → saldo de hoje não
   muda, previsto do fim do mês sim; conta fixa pendente; sem conta → 400; desfazer → 400;
   editar mantém efetivado); navegador desktop e celular.
+
+## v15 - máscara nos campos de valor (21/11, pedido do Romulo)
+
+- Todos os campos de dinheiro (compra, recorrente, receita/despesa, conta fixa, pagar,
+  transferir, saldo inicial, ajuste de saldo, limite do cartão e da categoria) usam
+  `InputValor` (`components/ui.tsx`): máscara "da direita para a esquerda" como nos apps de
+  banco (digita só números: "2500" → "25,00", "123456" → "1.234,56"), "R$" fixo na frente,
+  teclado numérico no celular (`inputMode="numeric"`), no máx. 12 dígitos.
+- Saldo inicial e ajuste de saldo podem ser negativos: botão +/− no campo (o teclado numérico
+  do celular não tem "-"); digitar "-" também troca o sinal.
+- O valor continua texto ("1.234,56") lido por `lerValor`; `valorParaInput` passou a devolver
+  o mesmo formato da máscara (`mascararValor` em `lib/format.ts`).
+- Verificado no navegador (desktop e celular): digitação, apagar, "-" ignorado onde não cabe,
+  saldo inicial negativo salvo e somado certo.
