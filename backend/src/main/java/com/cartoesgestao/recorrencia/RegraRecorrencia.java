@@ -37,12 +37,12 @@ public final class RegraRecorrencia {
      */
     public static List<ParcelaPrevista> previstas(
             LocalDate proxima, Periodicidade periodicidade, int diaCobranca, LocalDate dataFim,
-            int diaFechamento, BigDecimal valor, int qtdParcelas, YearMonth inicio, YearMonth fim) {
+            int diaFechamento, int diaVencimento, BigDecimal valor, int qtdParcelas, YearMonth inicio, YearMonth fim) {
         List<BigDecimal> valores = RegraFatura.dividir(valor, qtdParcelas);
         List<ParcelaPrevista> previstas = new ArrayList<>();
         // Cobrança depois do fim da janela cai em fatura depois dela: não interessa.
         for (LocalDate data : cobrancas(proxima, periodicidade, diaCobranca, dataFim, fim.atEndOfMonth(), 400)) {
-            YearMonth primeira = RegraFatura.competenciaDaCompra(data, diaFechamento);
+            YearMonth primeira = RegraFatura.competenciaDaCompra(data, diaFechamento, diaVencimento);
             for (int i = 0; i < valores.size(); i++) {
                 YearMonth comp = primeira.plusMonths(i);
                 if (!comp.isBefore(inicio) && !comp.isAfter(fim)) {

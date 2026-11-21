@@ -28,6 +28,10 @@ public class Categoria {
     @Column(nullable = false, length = 7)
     private String cor;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 8)
+    private TipoCategoria tipo = TipoCategoria.DESPESA;
+
     @Column(name = "limite_mensal", precision = 12, scale = 2)
     private BigDecimal limiteMensal;
 

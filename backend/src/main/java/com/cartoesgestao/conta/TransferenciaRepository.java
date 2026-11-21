@@ -1,0 +1,19 @@
+package com.cartoesgestao.conta;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface TransferenciaRepository extends JpaRepository<Transferencia, Integer> {
+
+    Optional<Transferencia> findByIdAndUsuarioId(Integer id, Integer usuarioId);
+
+    @Query("""
+            select t from Transferencia t join fetch t.origem join fetch t.destino
+             where (t.origem.id = :contaId or t.destino.id = :contaId) and t.data between :de and :ate
+            """)
+    List<Transferencia> daConta(@Param("contaId") Integer contaId, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
+}

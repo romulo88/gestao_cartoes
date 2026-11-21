@@ -5,6 +5,7 @@ import com.cartoesgestao.cartao.dto.CartaoResponse;
 import com.cartoesgestao.common.ConflictException;
 import com.cartoesgestao.common.ResourceNotFoundException;
 import com.cartoesgestao.compra.CompraRepository;
+import com.cartoesgestao.conta.ContaService;
 import com.cartoesgestao.recorrencia.RecorrenciaRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -16,12 +17,17 @@ public class CartaoService {
     private final CartaoRepository cartaoRepository;
     private final CompraRepository compraRepository;
     private final RecorrenciaRepository recorrenciaRepository;
+    private final ContaService contaService;
 
     public CartaoService(
-            CartaoRepository cartaoRepository, CompraRepository compraRepository, RecorrenciaRepository recorrenciaRepository) {
+            CartaoRepository cartaoRepository,
+            CompraRepository compraRepository,
+            RecorrenciaRepository recorrenciaRepository,
+            ContaService contaService) {
         this.cartaoRepository = cartaoRepository;
         this.compraRepository = compraRepository;
         this.recorrenciaRepository = recorrenciaRepository;
+        this.contaService = contaService;
     }
 
     @Transactional(readOnly = true)
@@ -47,7 +53,7 @@ public class CartaoService {
         }
         Cartao c = new Cartao();
         c.setUsuarioId(usuarioId);
-        aplicar(c, req);
+        aplicar(usuarioId, c, req);
         return CartaoResponse.de(cartaoRepository.save(c));
     }
 
@@ -59,7 +65,7 @@ public class CartaoService {
         if (cartaoRepository.existsByUsuarioIdAndNomeIgnoreCaseAndIdNot(usuarioId, req.nome().trim(), id)) {
             throw new ConflictException("Você já tem um cartão com esse nome");
         }
-        aplicar(c, req);
+        aplicar(usuarioId, c, req);
         return CartaoResponse.de(c);
     }
 
@@ -76,7 +82,9 @@ public class CartaoService {
         cartaoRepository.delete(c);
     }
 
-    private void aplicar(Cartao c, CartaoRequest req) {
+    private void aplicar(Integer usuarioId, Cartao c, CartaoRequest req) {
+        c.setTitular(vazioParaNulo(req.titular()));
+        c.setContaPagamento(req.contaPagamentoId() == null ? null : contaService.buscar(usuarioId, req.contaPagamentoId()));
         c.setNome(req.nome().trim());
         c.setBandeira(vazioParaNulo(req.bandeira()));
         c.setFinalCartao(vazioParaNulo(req.finalCartao()));

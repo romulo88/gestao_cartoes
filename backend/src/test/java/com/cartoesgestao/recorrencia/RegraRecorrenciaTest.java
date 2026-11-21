@@ -47,7 +47,7 @@ class RegraRecorrenciaTest {
         // Cartão fecha dia 5. Anuidade de 480 em 12x cobrada em 10/02/2027 -> 1ª parcela na
         // fatura de mar/27; janela mar..abr pega as parcelas 1 e 2.
         List<RegraRecorrencia.ParcelaPrevista> p = RegraRecorrencia.previstas(
-                LocalDate.of(2027, 2, 10), Periodicidade.ANUAL, 10, null, 5,
+                LocalDate.of(2027, 2, 10), Periodicidade.ANUAL, 10, null, 5, 12,
                 new java.math.BigDecimal("480.00"), 12, java.time.YearMonth.of(2027, 3), java.time.YearMonth.of(2027, 4));
         assertEquals(2, p.size());
         assertEquals(java.time.YearMonth.of(2027, 3), p.get(0).competencia());
@@ -60,7 +60,7 @@ class RegraRecorrenciaTest {
     void previstaMensalUmaPorFatura() {
         // Netflix dia 19, cartão fecha dia 5: cobrança de 19/12 cai na fatura de jan.
         List<RegraRecorrencia.ParcelaPrevista> p = RegraRecorrencia.previstas(
-                LocalDate.of(2026, 12, 19), Periodicidade.MENSAL, 19, null, 5,
+                LocalDate.of(2026, 12, 19), Periodicidade.MENSAL, 19, null, 5, 12,
                 new java.math.BigDecimal("44.90"), 1, java.time.YearMonth.of(2027, 1), java.time.YearMonth.of(2027, 1));
         assertEquals(1, p.size());
         assertEquals(LocalDate.of(2026, 12, 19), p.get(0).dataCobranca());

@@ -45,16 +45,17 @@ npm run dev                       # localhost:3001 (a 3000 é do Commander) - /a
 - Swagger: http://localhost:8081/swagger-ui.html (faça `POST /api/auth/login` e cole o token em **Authorize**)
 - Primeira conta: tela **Criar conta** (autocadastro aberto). Ela já nasce com 10 categorias padrão.
 
-Testes das regras (fatura, sugestão, recorrência): `cd backend && mvn test`.
+Testes das regras (fatura, sugestão, recorrência, orçamento): `cd backend && mvn test`.
 
 ## Regra de fatura
 
 Fica em `backend/.../compra/RegraFatura.java`, sem dependência de framework:
 
-- **Competência** de uma fatura = mês em que ela **fecha**.
-- Compra **antes** do dia de fechamento → fatura que fecha no mesmo mês; **no dia ou depois** → mês seguinte.
+- **Competência** de uma fatura = mês em que ela **vence** (desde a V4; antes era o mês do
+  fechamento - a V4 moveu as parcelas dos cartões que vencem no mês seguinte ao fechamento).
+- Compra **antes** do dia de fechamento → fatura que fecha naquele mês; **no dia ou depois** → a seguinte.
+- A fatura vence no mesmo mês do fechamento se `diaVencimento > diaFechamento`; senão, no mês seguinte.
 - Dia de fechamento/vencimento além do fim do mês (29, 30, 31) vira o último dia do mês.
-- Vencimento: mesmo mês se `diaVencimento > diaFechamento`, senão mês seguinte.
 - Valor das parcelas em centavos inteiros; a sobra vai para a 1ª (a soma bate sempre).
 - **Fechamento antecipado** (fim de semana/feriado) não é calculado: no lançamento dá para
   trocar o mês da 1ª parcela na mão (`primeiraFatura`). Cada compra guarda a fatura em que
@@ -95,6 +96,36 @@ Assinaturas e anuidades (`backend/.../recorrencia/`, tela **Recorrentes**):
 - Editar muda só as próximas cobranças. Pausar/data de fim param a geração. Excluir mantém
   as compras já geradas. Cartão com recorrência não pode ser excluído.
 
+## Orçamento (contas, receitas, despesas, faturas)
+
+Tela **Orçamento** (o mês: previsto x realizado), **Contas** (saldo + extrato + ajuste),
+**Contas fixas**. Backend em `conta/`, `movimento/`, `orcamento/`; migration `V4__orcamento.sql`.
+
+- **Contas**: saldo **calculado** = saldo inicial + recebidos − pagos − faturas pagas ±
+  transferências + ajustes, só do que aconteceu a partir da data do saldo inicial (pela data
+  do PAGAMENTO, não do vencimento). Uma conta **padrão** (a primeira nasce padrão) vem
+  pré-escolhida em pagamentos e Pix/débito. Com histórico, a conta só pode ser desativada.
+- **Movimentos** = receitas e despesas de conta ("movimentos" para não confundir com a tela
+  Lançamentos, que é do cartão). `pago_em` vazio = pendente; "Paguei"/"Recebi" grava data,
+  valor (corrigível) e conta. Pix/débito avulso já nasce pago.
+- **Contas fixas** geram o movimento PENDENTE do mês atual e do seguinte (ao subir, todo dia
+  00:10 e ao abrir a tela do mês). Cada mês é gerado **uma vez só** (`gerado_ate`): excluir
+  "a luz deste mês" não a faz voltar. Editar a fixa atualiza os pendentes do mês atual em
+  diante; pausar/encerrar apaga os pendentes depois do último mês válido; reativar volta do
+  mês atual (não cria os meses pausados como atrasados). Regras em `RegraOrcamento` (testes).
+- **Fatura de cartão** vira despesa no mês do VENCIMENTO: o total continua calculado das
+  parcelas; só o **pagamento** é gravado (`pagamentos_fatura`, um por cartão e mês). Conta
+  sugerida = conta de pagamento do cartão, senão a padrão.
+- **Sem dupla contagem**: saldo/orçamento usam a FATURA; a análise por categoria (painel)
+  usa as COMPRAS. Categorias têm `tipo` DESPESA/RECEITA (nome único por tipo); compra de
+  cartão só aceita despesa.
+- **Atrasado** = venceu e não foi pago, só a partir do **início do controle** (menor data de
+  saldo inicial). O que venceu antes disso aparece como "Venceu" e não pesa em nada.
+- **Saldo previsto no fim do mês** = saldo das contas no último dia + pendentes (receitas
+  − despesas − faturas sem pagamento) que vencem do início do controle até o fim do mês.
+- **Transferência** e **ajuste de saldo** ("o banco diz X": grava a diferença) entram no
+  saldo e no extrato, nunca no orçamento.
+
 ## Compartilhar o painel (link somente leitura)
 
 Em **Minha conta → Compartilhar painel** o usuário cria links com nome ("Esposa") para
@@ -123,6 +154,12 @@ página `frontend/src/app/ver`).
 | GET | `/api/compras/previsao-fatura?cartaoId&dataCompra` | "em qual fatura cai?" |
 | POST/PUT/DELETE | `/api/compras` | gera/regera as parcelas |
 | GET/POST/PUT/DELETE | `/api/recorrencias` | assinaturas/anuidades; POST/PUT já geram as cobranças vencidas |
+| GET/POST/PUT/DELETE | `/api/contas` | com o saldo de hoje; `GET /{id}/extrato?mes=`, `POST /{id}/ajustes` |
+| POST/DELETE | `/api/transferencias`, `DELETE /api/ajustes/{id}` | |
+| POST/PUT/DELETE | `/api/movimentos` | `POST/DELETE /{id}/pagamento` = Paguei/Recebi e desfazer |
+| GET/POST/PUT/DELETE | `/api/contas-fixas` | receitas/despesas mensais |
+| GET | `/api/orcamento?mes=2026-12` | tela do mês (gera as contas fixas pendentes antes) |
+| POST/DELETE | `/api/orcamento/faturas/{cartaoId}/{mes}/pagamento` | pagar fatura / desfazer |
 | GET/POST/DELETE | `/api/compartilhamentos` | links do painel; o POST devolve o token uma única vez |
 | GET | `/api/publico/painel/{info,dashboard,faturas}` | **sem login**, header `X-Painel-Token` |
 | GET | `/api/faturas?mes=2026-12` | uma fatura por cartão, com os itens |

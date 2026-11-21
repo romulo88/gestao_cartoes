@@ -8,9 +8,11 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Integer> {
 
     List<Categoria> findByUsuarioIdOrderByNomeAsc(Integer usuarioId);
 
+    List<Categoria> findByUsuarioIdAndTipoOrderByNomeAsc(Integer usuarioId, TipoCategoria tipo);
+
     Optional<Categoria> findByIdAndUsuarioId(Integer id, Integer usuarioId);
 
-    boolean existsByUsuarioIdAndNomeIgnoreCase(Integer usuarioId, String nome);
+    boolean existsByUsuarioIdAndTipoAndNomeIgnoreCase(Integer usuarioId, TipoCategoria tipo, String nome);
 
-    boolean existsByUsuarioIdAndNomeIgnoreCaseAndIdNot(Integer usuarioId, String nome, Integer id);
+    boolean existsByUsuarioIdAndTipoAndNomeIgnoreCaseAndIdNot(Integer usuarioId, TipoCategoria tipo, String nome, Integer id);
 }

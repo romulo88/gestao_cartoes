@@ -12,5 +12,7 @@ public record CartaoRequest(
         @NotNull @Min(1) @Max(31) Short diaVencimento,
         @DecimalMin("0.00") @Digits(integer = 10, fraction = 2) BigDecimal limite,
         @Pattern(regexp = "^#[0-9a-fA-F]{6}$", message = "deve ser uma cor no formato #RRGGBB") String cor,
-        Boolean ativo) {
+        Boolean ativo,
+        @Size(max = 60) String titular,
+        Integer contaPagamentoId) {
 }

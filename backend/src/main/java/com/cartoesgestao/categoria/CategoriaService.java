@@ -2,9 +2,10 @@ package com.cartoesgestao.categoria;
 
 import com.cartoesgestao.categoria.dto.CategoriaRequest;
 import com.cartoesgestao.categoria.dto.CategoriaResponse;
-import com.cartoesgestao.common.ConflictException;
-import com.cartoesgestao.common.ResourceNotFoundException;
 import com.cartoesgestao.categoria.dto.SugestaoCategoriaResponse;
+import com.cartoesgestao.common.ConflictException;
+import com.cartoesgestao.common.InvalidRequestException;
+import com.cartoesgestao.common.ResourceNotFoundException;
 import com.cartoesgestao.compra.CompraRepository;
 import java.util.List;
 import org.springframework.data.domain.PageRequest;
@@ -14,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CategoriaService {
 
-    /** Categorias com que toda conta nova começa (nome, cor). O usuário edita à vontade. */
+    /** Categorias de despesa com que toda conta nova começa (nome, cor). O usuário edita à vontade. */
     private static final List<String[]> PADRAO = List.of(
             new String[] {"Alimentação", "#eb6834"},
             new String[] {"Mercado", "#008300"},
@@ -25,6 +26,13 @@ public class CategoriaService {
             new String[] {"Compras", "#e87ba4"},
             new String[] {"Lazer", "#1baf7a"},
             new String[] {"Educação", "#64748b"},
+            new String[] {"Outros", "#94a3b8"});
+
+    /** Categorias de receita padrão (as mesmas que a V4 criou para quem já tinha conta). */
+    private static final List<String[]> PADRAO_RECEITA = List.of(
+            new String[] {"Salário", "#1baf7a"},
+            new String[] {"Extra", "#2a78d6"},
+            new String[] {"Rendimentos", "#eda100"},
             new String[] {"Outros", "#94a3b8"});
 
     /** Quantas compras recentes a sugestão olha - de sobra para aprender o padrão. */
@@ -38,10 +46,10 @@ public class CategoriaService {
         this.compraRepository = compraRepository;
     }
 
-    /** Categoria sugerida para uma descrição (histórico → palavras-chave → "Outros"). */
+    /** Categoria sugerida para uma descrição (histórico → palavras-chave → "Outros"). Só despesas. */
     @Transactional(readOnly = true)
     public SugestaoCategoriaResponse sugerir(Integer usuarioId, String descricao) {
-        List<Categoria> categorias = repository.findByUsuarioIdOrderByNomeAsc(usuarioId);
+        List<Categoria> categorias = repository.findByUsuarioIdAndTipoOrderByNomeAsc(usuarioId, TipoCategoria.DESPESA);
         List<RegraSugestao.Anterior> historico = compraRepository
                 .historicoDeCategorias(usuarioId, PageRequest.of(0, HISTORICO_SUGESTAO)).stream()
                 .map(l -> new RegraSugestao.Anterior((String) l[0], (Integer) l[1]))
@@ -61,15 +69,20 @@ public class CategoriaService {
 
     @Transactional
     public void criarPadrao(Integer usuarioId) {
-        for (String[] p : PADRAO) {
-            Categoria c = new Categoria();
-            c.setUsuarioId(usuarioId);
-            c.setNome(p[0]);
-            c.setCor(p[1]);
-            repository.save(c);
-        }
+        for (String[] p : PADRAO) salvarNova(usuarioId, p[0], p[1], TipoCategoria.DESPESA);
+        for (String[] p : PADRAO_RECEITA) salvarNova(usuarioId, p[0], p[1], TipoCategoria.RECEITA);
     }
 
+    private void salvarNova(Integer usuarioId, String nome, String cor, TipoCategoria tipo) {
+        Categoria c = new Categoria();
+        c.setUsuarioId(usuarioId);
+        c.setNome(nome);
+        c.setCor(cor);
+        c.setTipo(tipo);
+        repository.save(c);
+    }
+
+    /** Todas (despesa e receita); o frontend separa pelo {@code tipo}. */
     @Transactional(readOnly = true)
     public List<CategoriaResponse> listar(Integer usuarioId) {
         return repository.findByUsuarioIdOrderByNomeAsc(usuarioId).stream().map(CategoriaResponse::de).toList();
@@ -81,28 +94,43 @@ public class CategoriaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria não encontrada"));
     }
 
+    /** Categoria que precisa ser do tipo certo (compra de cartão só aceita despesa, etc.). */
+    @Transactional(readOnly = true)
+    public Categoria buscar(Integer usuarioId, Integer id, TipoCategoria tipo) {
+        Categoria c = buscar(usuarioId, id);
+        if (c.getTipo() != tipo) {
+            throw new InvalidRequestException(tipo == TipoCategoria.RECEITA
+                    ? "Escolha uma categoria de receita"
+                    : "Escolha uma categoria de despesa");
+        }
+        return c;
+    }
+
     @Transactional
     public CategoriaResponse criar(Integer usuarioId, CategoriaRequest req) {
-        if (repository.existsByUsuarioIdAndNomeIgnoreCase(usuarioId, req.nome().trim())) {
+        TipoCategoria tipo = req.tipo() == null ? TipoCategoria.DESPESA : req.tipo();
+        if (repository.existsByUsuarioIdAndTipoAndNomeIgnoreCase(usuarioId, tipo, req.nome().trim())) {
             throw new ConflictException("Você já tem uma categoria com esse nome");
         }
         Categoria c = new Categoria();
         c.setUsuarioId(usuarioId);
+        c.setTipo(tipo);
         aplicar(c, req);
         return CategoriaResponse.de(repository.save(c));
     }
 
+    /** O tipo não muda depois de criada (compras e movimentos já apontam para ela). */
     @Transactional
     public CategoriaResponse atualizar(Integer usuarioId, Integer id, CategoriaRequest req) {
         Categoria c = buscar(usuarioId, id);
-        if (repository.existsByUsuarioIdAndNomeIgnoreCaseAndIdNot(usuarioId, req.nome().trim(), id)) {
+        if (repository.existsByUsuarioIdAndTipoAndNomeIgnoreCaseAndIdNot(usuarioId, c.getTipo(), req.nome().trim(), id)) {
             throw new ConflictException("Você já tem uma categoria com esse nome");
         }
         aplicar(c, req);
         return CategoriaResponse.de(c);
     }
 
-    /** As compras da categoria ficam "sem categoria" (ON DELETE SET NULL no banco). */
+    /** As compras e movimentos da categoria ficam "sem categoria" (ON DELETE SET NULL no banco). */
     @Transactional
     public void excluir(Integer usuarioId, Integer id) {
         repository.delete(buscar(usuarioId, id));
@@ -111,6 +139,7 @@ public class CategoriaService {
     private void aplicar(Categoria c, CategoriaRequest req) {
         c.setNome(req.nome().trim());
         c.setCor(req.cor() != null ? req.cor() : "#64748b");
-        c.setLimiteMensal(req.limiteMensal());
+        // Limite mensal só faz sentido para despesa.
+        c.setLimiteMensal(c.getTipo() == TipoCategoria.RECEITA ? null : req.limiteMensal());
     }
 }

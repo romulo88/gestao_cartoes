@@ -2,6 +2,7 @@ package com.cartoesgestao.recorrencia;
 
 import com.cartoesgestao.cartao.CartaoService;
 import com.cartoesgestao.categoria.CategoriaService;
+import com.cartoesgestao.categoria.TipoCategoria;
 import com.cartoesgestao.common.InvalidRequestException;
 import com.cartoesgestao.common.ResourceNotFoundException;
 import com.cartoesgestao.compra.CompraService;
@@ -123,7 +124,7 @@ public class RecorrenciaService {
             throw new InvalidRequestException("A data de fim não pode ser antes da próxima cobrança");
         }
         r.setCartao(cartaoService.buscar(usuarioId, req.cartaoId()));
-        r.setCategoria(req.categoriaId() == null ? null : categoriaService.buscar(usuarioId, req.categoriaId()));
+        r.setCategoria(req.categoriaId() == null ? null : categoriaService.buscar(usuarioId, req.categoriaId(), TipoCategoria.DESPESA));
         r.setDescricao(req.descricao().trim());
         r.setValor(req.valor());
         r.setQtdParcelas(qtd);

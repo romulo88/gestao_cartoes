@@ -46,6 +46,15 @@ public class Cartao {
     @Column(nullable = false)
     private Boolean ativo = true;
 
+    /** De quem é o cartão (ex.: "Esposa"), só para filtrar. Nulo = do próprio usuário. */
+    @Column(length = 60)
+    private String titular;
+
+    /** Conta de onde a fatura costuma sair (pré-selecionada no "Pagar"). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "conta_pagamento_id")
+    private com.cartoesgestao.conta.Conta contaPagamento;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

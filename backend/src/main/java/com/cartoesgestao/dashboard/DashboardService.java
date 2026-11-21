@@ -106,8 +106,8 @@ public class DashboardService {
                     c.getLimite(),
                     aberto,
                     c.getLimite() == null ? null : c.getLimite().subtract(aberto),
-                    RegraFatura.dataFechamento(mes, c.getDiaFechamento()),
-                    RegraFatura.dataVencimento(mes, c.getDiaFechamento(), c.getDiaVencimento())));
+                    RegraFatura.dataFechamento(mes, c.getDiaFechamento(), c.getDiaVencimento()),
+                    RegraFatura.dataVencimento(mes, c.getDiaVencimento())));
         }
 
         Map<Integer, Categoria> categorias = categoriaRepository.findByUsuarioIdOrderByNomeAsc(usuarioId).stream()
@@ -140,7 +140,7 @@ public class DashboardService {
         for (Recorrencia r : recorrenciaRepository.findByUsuarioIdAndAtivaTrue(usuarioId)) {
             for (var p : RegraRecorrencia.previstas(
                     r.getProximaCobranca(), r.getPeriodicidade(), r.getDiaCobranca(), r.getDataFim(),
-                    r.getCartao().getDiaFechamento(), r.getValor(), r.getQtdParcelas(), inicio, fim)) {
+                    r.getCartao().getDiaFechamento(), r.getCartao().getDiaVencimento(), r.getValor(), r.getQtdParcelas(), inicio, fim)) {
                 previsto.merge(p.competencia(), p.valor(), BigDecimal::add);
             }
         }

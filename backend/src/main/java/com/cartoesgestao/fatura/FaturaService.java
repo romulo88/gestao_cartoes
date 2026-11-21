@@ -47,7 +47,7 @@ public class FaturaService {
             var cat = r.getCategoria();
             for (var p : RegraRecorrencia.previstas(
                     r.getProximaCobranca(), r.getPeriodicidade(), r.getDiaCobranca(), r.getDataFim(),
-                    r.getCartao().getDiaFechamento(), r.getValor(), r.getQtdParcelas(), competencia, competencia)) {
+                    r.getCartao().getDiaFechamento(), r.getCartao().getDiaVencimento(), r.getValor(), r.getQtdParcelas(), competencia, competencia)) {
                 porCartao.computeIfAbsent(r.getCartao().getId(), k -> new ArrayList<>()).add(new ItemPrevistoResponse(
                         r.getId(), r.getDescricao(), p.dataCobranca(), p.numero(), p.qtdParcelas(), p.valor(),
                         cat == null ? null : new Ref(cat.getId(), cat.getNome(), cat.getCor())));
@@ -64,7 +64,7 @@ public class FaturaService {
         LocalDate hoje = LocalDate.now();
         return cartaoRepository.findByUsuarioIdOrderByNomeAsc(usuarioId).stream()
                 .filter(Cartao::getAtivo)
-                .map(c -> RegraFatura.faturaAberta(hoje, c.getDiaFechamento()))
+                .map(c -> RegraFatura.faturaAberta(hoje, c.getDiaFechamento(), c.getDiaVencimento()))
                 .min(YearMonth::compareTo)
                 .orElse(YearMonth.from(hoje));
     }
@@ -98,8 +98,8 @@ public class FaturaService {
                         cat == null ? null : new Ref(cat.getId(), cat.getNome(), cat.getCor())));
                 total = total.add(p.getValor());
             }
-            LocalDate fechamento = RegraFatura.dataFechamento(competencia, cartao.getDiaFechamento());
-            LocalDate vencimento = RegraFatura.dataVencimento(competencia, cartao.getDiaFechamento(), cartao.getDiaVencimento());
+            LocalDate fechamento = RegraFatura.dataFechamento(competencia, cartao.getDiaFechamento(), cartao.getDiaVencimento());
+            LocalDate vencimento = RegraFatura.dataVencimento(competencia, cartao.getDiaVencimento());
             String situacao = hoje.isBefore(fechamento) ? "aberta" : hoje.isAfter(vencimento) ? "vencida" : "fechada";
             faturas.add(new FaturaResponse(
                     new Ref(cartao.getId(), cartao.getNome(), cartao.getCor()),

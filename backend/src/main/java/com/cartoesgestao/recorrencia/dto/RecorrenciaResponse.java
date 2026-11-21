@@ -47,7 +47,7 @@ public record RecorrenciaResponse(
                 r.getPeriodicidade(),
                 r.getDiaCobranca(),
                 r.getProximaCobranca(),
-                RegraFatura.competenciaDaCompra(r.getProximaCobranca(), r.getCartao().getDiaFechamento()),
+                RegraFatura.competenciaDaCompra(r.getProximaCobranca(), r.getCartao().getDiaFechamento(), r.getCartao().getDiaVencimento()),
                 r.getDataFim(),
                 r.getAtiva(),
                 encerrada,

@@ -1,0 +1,229 @@
+package com.cartoesgestao.orcamento;
+
+import com.cartoesgestao.cartao.Cartao;
+import com.cartoesgestao.cartao.CartaoService;
+import com.cartoesgestao.common.InvalidRequestException;
+import com.cartoesgestao.common.ResourceNotFoundException;
+import com.cartoesgestao.compra.ParcelaRepository;
+import com.cartoesgestao.compra.RegraFatura;
+import com.cartoesgestao.compra.dto.Ref;
+import com.cartoesgestao.conta.Conta;
+import com.cartoesgestao.conta.ContaService;
+import com.cartoesgestao.conta.dto.ContaDtos.ContaResponse;
+import com.cartoesgestao.dashboard.dto.TotalAgrupado;
+import com.cartoesgestao.movimento.Movimento;
+import com.cartoesgestao.movimento.MovimentoRepository;
+import com.cartoesgestao.movimento.MovimentoService;
+import com.cartoesgestao.movimento.TipoMovimento;
+import com.cartoesgestao.movimento.dto.MovimentoDtos.MovimentoResponse;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.FaturaOrcamento;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.OrcamentoResponse;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PagamentoInfo;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PagarFaturaRequest;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.Resumo;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Tela do mês: receitas, despesas e faturas (previsto x realizado), saldo de hoje e previsto.
+ * Sem dupla contagem: aqui o cartão entra pela FATURA (caixa); as compras ficam para a análise
+ * por categoria do painel.
+ */
+@Service
+public class OrcamentoService {
+
+    private final ContaService contaService;
+    private final MovimentoService movimentoService;
+    private final MovimentoRepository movimentoRepository;
+    private final CartaoService cartaoService;
+    private final ParcelaRepository parcelaRepository;
+    private final PagamentoFaturaRepository pagamentoRepository;
+
+    public OrcamentoService(
+            ContaService contaService,
+            MovimentoService movimentoService,
+            MovimentoRepository movimentoRepository,
+            CartaoService cartaoService,
+            ParcelaRepository parcelaRepository,
+            PagamentoFaturaRepository pagamentoRepository) {
+        this.contaService = contaService;
+        this.movimentoService = movimentoService;
+        this.movimentoRepository = movimentoRepository;
+        this.cartaoService = cartaoService;
+        this.parcelaRepository = parcelaRepository;
+        this.pagamentoRepository = pagamentoRepository;
+    }
+
+    /** Fatura de um cartão num mês, sem pagamento registrado ainda (ou com). */
+    private record FaturaCalc(Cartao cartao, YearMonth competencia, BigDecimal total, PagamentoFatura pagamento) {
+
+        LocalDate vencimento() {
+            return RegraFatura.dataVencimento(competencia, cartao.getDiaVencimento());
+        }
+    }
+
+    @Transactional
+    public OrcamentoResponse doMes(Integer usuarioId, YearMonth mes) {
+        // Garante que as contas fixas do mês atual e do seguinte já viraram movimento.
+        movimentoService.gerarDoUsuario(usuarioId);
+
+        LocalDate hoje = LocalDate.now();
+        LocalDate inicio = contaService.inicioDoControle(usuarioId);
+        LocalDate de = mes.atDay(1);
+        LocalDate fim = mes.atEndOfMonth();
+        Optional<Conta> padrao = contaService.padrao(usuarioId);
+
+        List<ContaResponse> contas = contaService.listar(usuarioId);
+        BigDecimal saldoHoje = soma(contas.stream().map(ContaResponse::saldo).toList());
+
+        List<MovimentoResponse> receitas = new ArrayList<>();
+        List<MovimentoResponse> despesas = new ArrayList<>();
+        for (Movimento m : movimentoRepository.doPeriodo(usuarioId, de, fim)) {
+            MovimentoResponse r = MovimentoResponse.de(m, hoje, inicio);
+            (m.getTipo() == TipoMovimento.RECEITA ? receitas : despesas).add(r);
+        }
+
+        List<FaturaOrcamento> faturas = new ArrayList<>();
+        for (FaturaCalc f : faturas(usuarioId, mes, mes)) {
+            Cartao c = f.cartao();
+            Conta sugerida = c.getContaPagamento() != null ? c.getContaPagamento() : padrao.orElse(null);
+            PagamentoFatura p = f.pagamento();
+            faturas.add(new FaturaOrcamento(
+                    new Ref(c.getId(), c.getNome(), c.getCor()),
+                    mes,
+                    RegraFatura.dataFechamento(mes, c.getDiaFechamento(), c.getDiaVencimento()),
+                    f.vencimento(),
+                    f.total(),
+                    hoje.isBefore(RegraFatura.dataFechamento(mes, c.getDiaFechamento(), c.getDiaVencimento())),
+                    RegraOrcamento.situacao(f.vencimento(), p != null, hoje, inicio),
+                    p == null ? null : new PagamentoInfo(p.getId(), p.getValor(), p.getDataPagamento(), ref(p.getConta())),
+                    sugerida == null ? null : ref(sugerida)));
+        }
+
+        BigDecimal receitasPrevisto = soma(receitas.stream().map(MovimentoResponse::valor).toList());
+        BigDecimal receitasRealizado = soma(receitas.stream().filter(r -> r.pagoEm() != null).map(MovimentoResponse::valor).toList());
+        BigDecimal despesasPrevisto = soma(despesas.stream().map(MovimentoResponse::valor).toList())
+                .add(soma(faturas.stream().map(f -> f.pagamento() != null ? f.pagamento().valor() : f.total()).toList()));
+        BigDecimal despesasRealizado = soma(despesas.stream().filter(d -> d.pagoEm() != null).map(MovimentoResponse::valor).toList())
+                .add(soma(faturas.stream().filter(f -> f.pagamento() != null).map(f -> f.pagamento().valor()).toList()));
+
+        Resumo atrasados = new Resumo(0, BigDecimal.ZERO);
+        Resumo proximos = new Resumo(0, BigDecimal.ZERO);
+        BigDecimal saldoPrevisto = null;
+        if (inicio != null) {
+            YearMonth mesInicio = YearMonth.from(inicio);
+            YearMonth mesHoje = YearMonth.from(hoje);
+            // Faturas sem pagamento do início do controle até o mês seguinte ao de hoje (vence em 7 dias).
+            YearMonth ateFaturas = mes.isAfter(mesHoje.plusMonths(1)) ? mes : mesHoje.plusMonths(1);
+            List<FaturaCalc> semPagamento = faturas(usuarioId, mesInicio, ateFaturas).stream()
+                    .filter(f -> f.pagamento() == null && !f.vencimento().isBefore(inicio))
+                    .toList();
+
+            List<BigDecimal> valoresAtrasados = new ArrayList<>();
+            List<BigDecimal> valoresProximos = new ArrayList<>();
+            LocalDate em7 = hoje.plusDays(7);
+            for (Movimento m : movimentoRepository.pendentes(usuarioId, inicio, em7)) {
+                if (m.getTipo() != TipoMovimento.DESPESA) continue;
+                (m.getVencimento().isBefore(hoje) ? valoresAtrasados : valoresProximos).add(m.getValor());
+            }
+            for (FaturaCalc f : semPagamento) {
+                if (f.vencimento().isBefore(hoje)) valoresAtrasados.add(f.total());
+                else if (!f.vencimento().isAfter(em7)) valoresProximos.add(f.total());
+            }
+            atrasados = new Resumo(valoresAtrasados.size(), soma(valoresAtrasados));
+            proximos = new Resumo(valoresProximos.size(), soma(valoresProximos));
+
+            // Saldo no fim do mês: o que já está nas contas até lá + o que ainda vai entrar/sair.
+            saldoPrevisto = soma(contaService.saldosEm(usuarioId, fim).values());
+            if (!fim.isBefore(hoje)) {
+                for (Movimento m : movimentoRepository.pendentes(usuarioId, inicio, fim)) {
+                    saldoPrevisto = m.getTipo() == TipoMovimento.RECEITA
+                            ? saldoPrevisto.add(m.getValor())
+                            : saldoPrevisto.subtract(m.getValor());
+                }
+                for (FaturaCalc f : semPagamento) {
+                    if (!f.vencimento().isAfter(fim)) saldoPrevisto = saldoPrevisto.subtract(f.total());
+                }
+            }
+        }
+
+        return new OrcamentoResponse(mes, hoje, contas, saldoHoje, saldoPrevisto, receitas, despesas, faturas,
+                receitasPrevisto, receitasRealizado, despesasPrevisto, despesasRealizado, atrasados, proximos, inicio);
+    }
+
+    /** Faturas (com valor ou com pagamento) de todos os cartões, de {@code de} a {@code ate}. */
+    private List<FaturaCalc> faturas(Integer usuarioId, YearMonth de, YearMonth ate) {
+        Map<String, BigDecimal> totais = new HashMap<>();
+        for (TotalAgrupado t : parcelaRepository.totaisPorCartaoEMes(usuarioId, de.atDay(1), ate.atDay(1))) {
+            totais.put(t.chave() + "|" + YearMonth.from(t.competencia()), t.total());
+        }
+        Map<String, PagamentoFatura> pagamentos = new HashMap<>();
+        for (PagamentoFatura p : pagamentoRepository.doPeriodo(usuarioId, de.atDay(1), ate.atDay(1))) {
+            pagamentos.put(p.getCartao().getId() + "|" + YearMonth.from(p.getCompetencia()), p);
+        }
+        List<FaturaCalc> lista = new ArrayList<>();
+        for (Cartao c : cartaoService.todos(usuarioId)) {
+            for (YearMonth m = de; !m.isAfter(ate); m = m.plusMonths(1)) {
+                String chave = c.getId() + "|" + m;
+                BigDecimal total = totais.getOrDefault(chave, BigDecimal.ZERO);
+                PagamentoFatura p = pagamentos.get(chave);
+                if (total.signum() > 0 || p != null) lista.add(new FaturaCalc(c, m, total, p));
+            }
+        }
+        return lista;
+    }
+
+    // ---------- Pagamento de fatura ----------
+
+    /** Registra (ou corrige) o pagamento da fatura do cartão no mês. */
+    @Transactional
+    public void pagarFatura(Integer usuarioId, Integer cartaoId, YearMonth mes, PagarFaturaRequest req) {
+        Cartao cartao = cartaoService.buscar(usuarioId, cartaoId);
+        Conta conta = req.contaId() != null ? contaService.buscar(usuarioId, req.contaId())
+                : cartao.getContaPagamento() != null ? cartao.getContaPagamento()
+                : contaService.padrao(usuarioId).orElseThrow(
+                        () -> new InvalidRequestException("Cadastre uma conta (em Contas) para registrar o pagamento"));
+        BigDecimal valor = req.valor();
+        if (valor == null) {
+            valor = parcelaRepository.totaisPorCartaoEMes(usuarioId, mes.atDay(1), mes.atDay(1)).stream()
+                    .filter(t -> t.chave().equals(cartaoId))
+                    .map(TotalAgrupado::total)
+                    .findFirst()
+                    .orElseThrow(() -> new InvalidRequestException("Essa fatura está zerada: informe o valor pago"));
+        }
+        PagamentoFatura p = pagamentoRepository.findByCartaoIdAndCompetencia(cartaoId, mes.atDay(1)).orElseGet(() -> {
+            PagamentoFatura novo = new PagamentoFatura();
+            novo.setUsuarioId(usuarioId);
+            novo.setCartao(cartao);
+            novo.setCompetencia(mes.atDay(1));
+            return novo;
+        });
+        p.setConta(conta);
+        p.setValor(valor);
+        p.setDataPagamento(req.data());
+        pagamentoRepository.save(p);
+    }
+
+    @Transactional
+    public void desfazerPagamentoFatura(Integer usuarioId, Integer cartaoId, YearMonth mes) {
+        cartaoService.buscar(usuarioId, cartaoId);
+        pagamentoRepository.delete(pagamentoRepository.findByCartaoIdAndCompetencia(cartaoId, mes.atDay(1))
+                .orElseThrow(() -> new ResourceNotFoundException("Essa fatura não tem pagamento registrado")));
+    }
+
+    private static Ref ref(Conta c) {
+        return new Ref(c.getId(), c.getNome(), c.getCor());
+    }
+
+    private static BigDecimal soma(java.util.Collection<BigDecimal> valores) {
+        return valores.stream().filter(v -> v != null).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+}

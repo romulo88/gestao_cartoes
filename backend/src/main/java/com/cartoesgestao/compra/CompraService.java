@@ -3,6 +3,7 @@ package com.cartoesgestao.compra;
 import com.cartoesgestao.cartao.Cartao;
 import com.cartoesgestao.cartao.CartaoService;
 import com.cartoesgestao.categoria.CategoriaService;
+import com.cartoesgestao.categoria.TipoCategoria;
 import com.cartoesgestao.common.InvalidRequestException;
 import com.cartoesgestao.common.PaginaResponse;
 import com.cartoesgestao.common.ResourceNotFoundException;
@@ -69,11 +70,11 @@ public class CompraService {
     @Transactional(readOnly = true)
     public PrevisaoFaturaResponse prever(Integer usuarioId, Integer cartaoId, LocalDate dataCompra) {
         Cartao cartao = cartaoService.buscar(usuarioId, cartaoId);
-        YearMonth comp = RegraFatura.competenciaDaCompra(dataCompra, cartao.getDiaFechamento());
+        YearMonth comp = RegraFatura.competenciaDaCompra(dataCompra, cartao.getDiaFechamento(), cartao.getDiaVencimento());
         return new PrevisaoFaturaResponse(
                 comp,
-                RegraFatura.dataFechamento(comp, cartao.getDiaFechamento()),
-                RegraFatura.dataVencimento(comp, cartao.getDiaFechamento(), cartao.getDiaVencimento()));
+                RegraFatura.dataFechamento(comp, cartao.getDiaFechamento(), cartao.getDiaVencimento()),
+                RegraFatura.dataVencimento(comp, cartao.getDiaVencimento()));
     }
 
     @Transactional
@@ -119,7 +120,7 @@ public class CompraService {
         }
         Cartao cartao = cartaoService.buscar(usuarioId, req.cartaoId());
         c.setCartao(cartao);
-        c.setCategoria(req.categoriaId() == null ? null : categoriaService.buscar(usuarioId, req.categoriaId()));
+        c.setCategoria(req.categoriaId() == null ? null : categoriaService.buscar(usuarioId, req.categoriaId(), TipoCategoria.DESPESA));
         c.setDescricao(req.descricao().trim());
         c.setValorTotal(req.valorTotal());
         c.setQtdParcelas(req.qtdParcelas());
@@ -128,7 +129,7 @@ public class CompraService {
 
         YearMonth primeira = req.primeiraFatura() != null
                 ? req.primeiraFatura()
-                : RegraFatura.competenciaDaCompra(req.dataCompra(), cartao.getDiaFechamento());
+                : RegraFatura.competenciaDaCompra(req.dataCompra(), cartao.getDiaFechamento(), cartao.getDiaVencimento());
         c.setPrimeiraFatura(primeira.atDay(1));
 
         // Orphan removal apaga as antigas; o flush no atualizar garante que o DELETE sai

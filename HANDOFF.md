@@ -136,3 +136,85 @@ Romulo: recadastrar tudo no sistema novo, sem importar a planilha).
   mês que o painel já buscava (o `PainelVisao` agora recebe `faturas` e deriva o hint daí).
   Aparece também no link compartilhado (`/ver`).
 - Conferido no navegador: desktop (legenda ao lado) e celular (legenda embaixo, sem cortar).
+
+## Próxima etapa: orçamento familiar (conversa de 20-21/11)
+
+Decisões do Romulo:
+- Continua **só o usuário logado** (sem "espaço da família"). Despesas da esposa = contas e
+  cartões cadastrados para isso; campo opcional **titular** em contas/cartões para filtrar.
+- Quer acompanhar o **saldo das contas bancárias**, com uma **conta padrão** pré-selecionada
+  (débitos/Pix) e combo para trocar a conta em cada pagamento.
+- Todo extra entra como **receita** (avulsa). Depois quer controlar **investimentos**.
+
+Desenho proposto (Fase 1):
+1. **Contas**: tipo (corrente, poupança, dinheiro; depois investimento), saldo inicial com
+   data, padrão, titular, cor. Saldo é CALCULADO: inicial + recebidos - pagos +/- transferências.
+   **Ajuste de saldo** ("o banco diz X") lança a diferença.
+2. **Transferências** entre contas - não são receita nem despesa (aporte em investimento
+   será transferência, para não distorcer o orçamento).
+3. **Receitas e despesas recorrentes** (cadastra uma vez: valor, dia; gera todo mês; valor
+   ajustável no mês, ex.: luz) + **avulsas** (Pix/débito já nascem pagos).
+4. **"Paguei"/"Recebi"** com conta (padrão pré-selecionada) e data do pagamento (separada do
+   vencimento).
+5. **Fatura do cartão vira despesa** no mês do VENCIMENTO, paga a partir de uma conta. Junto:
+   mudar a convenção de nome da fatura para o **mês do vencimento** (hoje é do fechamento).
+6. **Sem dupla contagem**: saldo/orçamento usa a FATURA (caixa); análise por categoria usa as
+   COMPRAS. Categorias únicas para cartão e despesas; categorias de receita separadas
+   (Salário, Extra, Rendimentos, Outros).
+7. **Tela do mês**: receitas, despesas e faturas - previsto x realizado; saldo de hoje e
+   saldo previsto no fim do mês; o que vence nos próximos dias / atrasado.
+8. **Extrato por conta** com saldo linha a linha.
+
+Fase 2: meta mensal por categoria (cartão + despesas) e projeção dos próximos meses.
+Fase 3: importação de extrato (OFX). Investimentos: fase própria.
+
+**Próximo passo combinado**: antes de codar (migração V2), apresentar ao Romulo o desenho
+das tabelas novas e um esboço da tela do mês, e esperar o OK.
+
+### Tabelas da Fase 1 - APROVADAS pelo Romulo em 21/11 (migração será a **V4**)
+
+- `contas`: nome, tipo (CORRENTE/POUPANCA/DINHEIRO; INVESTIMENTO depois), titular opcional,
+  saldo_inicial + data_saldo_inicial, padrao (no máx. uma por usuário - índice único
+  parcial), cor, ativa. Saldo CALCULADO: inicial + recebidos - pagos - faturas pagas
+  +/- transferências + ajustes.
+- `movimentos` (receitas/despesas de conta; "movimentos" para não confundir com a tela
+  Lançamentos do cartão): tipo RECEITA/DESPESA, descricao, categoria_id, valor (ajustável no
+  mês), vencimento (define o mês), conta_id (padrão pré-selecionada), pago_em (nulo =
+  pendente), recorrente_id. Único (recorrente_id, mês). Pix/débito avulso nasce com pago_em.
+- `movimentos_recorrentes`: tipo, descricao, categoria_id, valor, dia_vencimento, conta_id,
+  inicio (mês), fim, ativa. Gera o movimento PENDENTE do mês atual e do seguinte.
+- `transferencias`: conta_origem_id <> conta_destino_id, valor, data, descricao.
+- `ajustes_saldo`: conta_id, data, saldo_informado, diferenca (fora do orçamento).
+- `pagamentos_fatura`: cartao_id, competencia, conta_id, valor, data_pagamento; único
+  (cartao_id, competencia). Fatura continua calculada das parcelas.
+- `cartoes`: + titular, + conta_pagamento_id. `categorias`: + tipo (DESPESA/RECEITA), nome
+  único por tipo; seed de receita (Salário, Extra, Rendimentos, Outros) para todos.
+- Fatura passa a ser nomeada pelo mês do VENCIMENTO (substitui a decisão de 19/11): a V4
+  move +1 mês as parcelas/primeira_fatura dos cartões que vencem no mês seguinte ao
+  fechamento; RegraFatura e testes mudam junto.
+
+Esboço da tela do mês aprovado pelo Romulo em 21/11 ("pode codar").
+
+## v9 - orçamento familiar, Fase 1 IMPLEMENTADA (21/11)
+
+- Backend: `conta/` (contas, saldo calculado em SQL, extrato, ajuste, transferência),
+  `movimento/` (receitas/despesas de conta + contas fixas e o gerador), `orcamento/` (tela do
+  mês, pagamento de fatura, `RegraOrcamento`). Migration `V4__orcamento.sql` (+ coluna
+  `gerado_ate` nas contas fixas - cada mês gerado uma vez só, excluir não faz voltar).
+  RegraFatura reescrita para o mês do VENCIMENTO. Detalhes no README, "Orçamento".
+- Frontend: telas Orçamento, Contas, Extrato (`/extrato?conta=`), Contas fixas; Categorias
+  separada em Despesas/Receitas; cartão ganhou titular e conta de pagamento; seletor de
+  categoria filtra por tipo.
+- Verificado: `mvn test` 29/29 (RegraFaturaTest reescrito, RegraOrcamentoTest novo); API
+  ponta a ponta na conta de teste (saldos, previsto, atrasados, extrato, transferência,
+  ajuste, conta fixa: excluir mês/editar/pausar, pagar e desfazer fatura, validações);
+  navegador desktop e celular (Paguei, despesa com "Repetir todo mês", contas, extrato).
+- Banco local: V4 aplicada em 21/11. Backup antes: `C:\Users\Romulo Andrade\Claude\
+  cartoes-gestao-backups\cartoes_gestao-antes-V4-20261121-1202.sql`. Nenhum cartão local
+  vence no mês seguinte ao fechamento, então nenhuma parcela local mudou de mês.
+- ⚠️ Produção: a V4 MOVE +1 mês as parcelas dos cartões com vencimento <= fechamento. Fazer
+  backup do banco da VPS antes do deploy.
+- Ao começar a usar: cadastrar as contas com a data do saldo inicial = hoje (o que venceu
+  antes não vira "atrasado").
+- Em aberto: no celular, descrições longas ainda cortam um pouco na tela do mês; Fase 2
+  (meta por categoria + projeção) e Fase 3 (OFX) conforme o plano acima.
