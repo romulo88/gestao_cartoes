@@ -373,6 +373,18 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Verificado no navegador (desktop e celular): total, atrasada, clique leva a Contas fixas.
 - Ajuste (Romulo, mesmo dia): com TODAS as despesas mensais do mês atual pagas, o card mostra
   o **mês seguinte**, com o selo "nov/26 tudo pago ✓". Verificado pagando a conta de teste.
-- Pergunta em aberto do Romulo: onde ver "tudo o que devo no mês seguinte" (despesas mensais
-  + faturas do mês seguinte) para mudar a rota de gastos no mês atual - ver resposta/proposta
-  na conversa de 22/11.
+
+## v19 - card "Já devo em <mês seguinte>" no painel (22/11, pedido do Romulo)
+
+- Objetivo dele: ver tudo o que já deve no mês seguinte para mudar a rota de gastos no atual.
+- Card ao lado do de despesas mensais: total = despesas do mês seguinte (contas fixas +
+  agendadas) + faturas que vencem nele; "despesas X · faturas Y"; "Receitas previstas Z ·
+  sobram/faltam W"; aviso em âmbar quando há fatura ainda aberta ("pode crescer com as compras
+  de agora"). Clique → Orçamento aberto no mês seguinte (`/orcamento?mes=`).
+- O painel busca `GET /api/orcamento` do mês atual e do seguinte (`Promise.all`); o seguinte
+  alimenta os dois cards. Fora do link compartilhado.
+- Bug achado no teste e corrigido: `?mes=` lido de `window.location` vinha com a URL ANTERIOR
+  numa navegação pelo `Link` (a página desenha antes da URL mudar). Orçamento e Faturas agora
+  usam `useSearchParams` dentro de `<Suspense>` (exigido pelo build). `next build` OK.
+- Verificado no navegador (desktop e celular): total bate com "Despesas + faturas" do
+  Orçamento do mês seguinte; clique abre dez/26; `/orcamento` sem parâmetro abre o mês atual.
