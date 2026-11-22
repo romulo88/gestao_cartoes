@@ -371,3 +371,8 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Só frontend: o painel chama `GET /api/orcamento?mes=<mês atual>` e filtra `despesas` com
   `recorrenteId`. Fica fora do link compartilhado (`/ver`), como saldos e últimos 7 dias.
 - Verificado no navegador (desktop e celular): total, atrasada, clique leva a Contas fixas.
+- Ajuste (Romulo, mesmo dia): com TODAS as despesas mensais do mês atual pagas, o card mostra
+  o **mês seguinte**, com o selo "nov/26 tudo pago ✓". Verificado pagando a conta de teste.
+- Pergunta em aberto do Romulo: onde ver "tudo o que devo no mês seguinte" (despesas mensais
+  + faturas do mês seguinte) para mudar a rota de gastos no mês atual - ver resposta/proposta
+  na conversa de 22/11.
