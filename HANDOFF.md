@@ -336,3 +336,13 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   o mesmo formato da máscara (`mascararValor` em `lib/format.ts`).
 - Verificado no navegador (desktop e celular): digitação, apagar, "-" ignorado onde não cabe,
   saldo inicial negativo salvo e somado certo.
+
+## v16 - ações de lançamento no painel (21/11, pedido do Romulo: "reduz cliques")
+
+- Painel ganhou uma linha de botões logo abaixo do título: **+ Compra no cartão** (era o
+  "+ Nova compra" do topo), **+ Receita**, **+ Despesa**, **⇄ Transferir** - os mesmos
+  formulários do Orçamento (`FormMovimento`, `ModalTransferir`), data sugerida no mês atual.
+  Ao salvar, o painel recarrega (saldos e últimos 7 dias). No celular fica 2x2 e o primeiro
+  vira só "+ Compra". O seletor de mês continua no título.
+- Só frontend. Verificado no navegador: receita pelo painel subiu o saldo na hora; celular sem
+  estouro de largura; transferir abre o modal.
