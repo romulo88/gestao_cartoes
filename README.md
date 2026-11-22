@@ -127,6 +127,9 @@ Tela **Orçamento** (o mês: previsto x realizado), **Contas** (saldo + extrato 
   saldo inicial). O que venceu antes disso aparece como "Venceu" e não pesa em nada.
 - **Saldo previsto no fim do mês** = saldo das contas no último dia + pendentes (receitas
   − despesas − faturas sem pagamento) que vencem do início do controle até o fim do mês.
+- **Só contas correntes**: saldo de hoje e previsto do orçamento somam só as contas do dia a
+  dia (tipo Corrente e Dinheiro). Poupança e **Investimento** são reserva e ficam fora (no
+  painel, em "Demais contas"); aporte e resgate são transferências.
 - **Transferência** e **ajuste de saldo** ("o banco diz X": grava a diferença) entram no
   saldo e no extrato, nunca no orçamento.
 

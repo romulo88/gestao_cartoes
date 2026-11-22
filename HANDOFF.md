@@ -397,8 +397,13 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Painel: "**Saldo nas contas correntes hoje**" = contas do dia a dia (CORRENTE + DINHEIRO,
   `TIPOS_DIA_A_DIA` em `lib/api.ts`; Dinheiro junto foi o combinado com o Romulo); embaixo,
   "**Demais contas:** total" com as pílulas de Poupança e Investimento.
-- Em aberto (sugerido, não decidido): Orçamento e "saldo previsto no fim do mês" ainda somam
-  TODAS as contas (inclusive investimento).
+- **Decidido (Romulo, mesmo dia): o Orçamento usa só as contas correntes.** `saldoHoje` e
+  `saldoPrevistoFimMes` (`OrcamentoService`) somam só `TipoConta.diaADia()` (CORRENTE +
+  DINHEIRO); pendente marcado para conta de poupança/investimento não entra no previsto;
+  faturas sem pagamento continuam entrando (saem da conta de pagamento, em geral corrente).
+  Tela: "Saldo nas contas correntes", pílulas só das correntes. A lista `contas` da resposta
+  continua com todas (Pagar/Transferir podem usar poupança). Verificado: saldo da conta de
+  teste 1.035 → 35 (CDB fora); previsto nov 5, dez -45 conferidos à mão.
 - Local: V7 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V7-*.sql`.
   O Romulo precisa trocar o tipo do "Itaú CDB" para Investimento na tela Contas.
 - Verificado: `mvn test` OK; API aceita INVESTIMENTO; navegador desktop e celular

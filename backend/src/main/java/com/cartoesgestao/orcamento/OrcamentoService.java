@@ -29,6 +29,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,7 +84,10 @@ public class OrcamentoService {
         Optional<Conta> padrao = contaService.padrao(usuarioId);
 
         List<ContaResponse> contas = contaService.listar(usuarioId);
-        BigDecimal saldoHoje = soma(contas.stream().map(ContaResponse::saldo).toList());
+        // Saldo do orçamento = só contas do dia a dia (corrente + dinheiro); poupança e
+        // investimento são reserva e ficam fora (pedido do Romulo, 22/11).
+        Set<Integer> diaADia = contas.stream().filter(c -> c.tipo().diaADia()).map(ContaResponse::id).collect(Collectors.toSet());
+        BigDecimal saldoHoje = soma(contas.stream().filter(c -> diaADia.contains(c.id())).map(ContaResponse::saldo).toList());
 
         List<MovimentoResponse> receitas = new ArrayList<>();
         List<MovimentoResponse> despesas = new ArrayList<>();
@@ -143,9 +148,12 @@ public class OrcamentoService {
             proximos = new Resumo(valoresProximos.size(), soma(valoresProximos));
 
             // Saldo no fim do mês: o que já está nas contas até lá + o que ainda vai entrar/sair.
-            saldoPrevisto = soma(contaService.saldosEm(usuarioId, fim).values());
+            saldoPrevisto = soma(contaService.saldosEm(usuarioId, fim).entrySet().stream()
+                    .filter(e -> diaADia.contains(e.getKey())).map(Map.Entry::getValue).toList());
             if (!fim.isBefore(hoje)) {
                 for (Movimento m : movimentoRepository.pendentes(usuarioId, inicio, fim)) {
+                    // Pendente marcado para sair/entrar numa poupança ou investimento não mexe aqui.
+                    if (m.getConta() != null && !diaADia.contains(m.getConta().getId())) continue;
                     saldoPrevisto = m.getTipo() == TipoMovimento.RECEITA
                             ? saldoPrevisto.add(m.getValor())
                             : saldoPrevisto.subtract(m.getValor());
