@@ -352,4 +352,13 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   **⇄ Transferir**. `FormMovimento` ganhou `modo` ("debito" | "mensal"): título próprio, sem a
   caixa "Repetir todo mês". Receita mantida por decisão minha (ele não citou; sem ela o
   painel perdia o atalho). Verificado: débito 15 → 5 na hora; mensal não mexe no saldo e
-  aparece com "Paguei" no Orçamento; celular 2x2 + Transferir na largura toda.
+  aparece com "Paguei" no Orçamento; celular 2x2 + Transferir na largura toda. Receita
+  confirmada pelo Romulo ("Manter").
+
+## v17 - faturas: mais recente primeiro (22/11, pedido do Romulo)
+
+- Tela de Faturas lista os lançamentos da data mais recente para a mais antiga
+  (`ParcelaRepository.daFatura` → `order by dataCompra desc, id desc`). Os recorrentes previstos
+  (cobranças futuras, listradas) também em ordem decrescente e agora vêm NO TOPO da tabela.
+  Painel/`/ver` reagrupam as faturas por conta própria - nada muda lá.
+- Verificado: `mvn test` OK; API e tela (20/11, 10/11, 03/11) num cartão de teste.

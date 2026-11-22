@@ -53,7 +53,7 @@ public class FaturaService {
                         cat == null ? null : new Ref(cat.getId(), cat.getNome(), cat.getCor())));
             }
         }
-        porCartao.values().forEach(l -> l.sort(Comparator.comparing(ItemPrevistoResponse::dataCobranca)));
+        porCartao.values().forEach(l -> l.sort(Comparator.comparing(ItemPrevistoResponse::dataCobranca).reversed()));
         return porCartao;
     }
 

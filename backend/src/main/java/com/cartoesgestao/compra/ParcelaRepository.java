@@ -10,14 +10,15 @@ import org.springframework.data.repository.query.Param;
 
 public interface ParcelaRepository extends JpaRepository<Parcela, Integer> {
 
-    /** Todas as parcelas de uma fatura (de todos os cartões), já com compra/cartão/categoria. */
+    /** Todas as parcelas de uma fatura (de todos os cartões), já com compra/cartão/categoria;
+     * mais recentes primeiro (como a tela de Faturas mostra). */
     @Query("""
             select p from Parcela p
               join fetch p.compra c
               join fetch c.cartao
               left join fetch c.categoria
              where c.usuarioId = :usuarioId and p.competencia = :competencia
-             order by c.dataCompra asc, c.id asc
+             order by c.dataCompra desc, c.id desc
             """)
     List<Parcela> daFatura(@Param("usuarioId") Integer usuarioId, @Param("competencia") LocalDate competencia);
 
