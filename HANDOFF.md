@@ -346,3 +346,10 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   vira só "+ Compra". O seletor de mês continua no título.
 - Só frontend. Verificado no navegador: receita pelo painel subiu o saldo na hora; celular sem
   estouro de largura; transferir abre o modal.
+- **Revisto no mesmo dia (Romulo)**: botões por FORMA de pagamento - **+ Cartão** (compra),
+  **+ Débito/Pix** (despesa avulsa, sai da conta na hora), **+ Despesa mensal** (vira conta
+  fixa: aluguel, escola; cada mês pendente até o "Paguei" no Orçamento), **+ Receita**,
+  **⇄ Transferir**. `FormMovimento` ganhou `modo` ("debito" | "mensal"): título próprio, sem a
+  caixa "Repetir todo mês". Receita mantida por decisão minha (ele não citou; sem ela o
+  painel perdia o atalho). Verificado: débito 15 → 5 na hora; mensal não mexe no saldo e
+  aparece com "Paguei" no Orçamento; celular 2x2 + Transferir na largura toda.
