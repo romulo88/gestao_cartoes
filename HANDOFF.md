@@ -388,3 +388,18 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   usam `useSearchParams` dentro de `<Suspense>` (exigido pelo build). `next build` OK.
 - Verificado no navegador (desktop e celular): total bate com "Despesas + faturas" do
   Orçamento do mês seguinte; clique abre dez/26; `/orcamento` sem parâmetro abre o mês atual.
+
+## v20 - conta tipo Investimento e saldos separados no painel (22/11, pedido do Romulo)
+
+- Novo tipo de conta **INVESTIMENTO** (`TipoConta`, `NOME_TIPO_CONTA`). Migration
+  `V7__conta_investimento.sql`: só troca o CHECK `contas_tipo_check` (cabe no VARCHAR(12)),
+  nenhum dado muda. Aporte/resgate = transferência (fora do orçamento).
+- Painel: "**Saldo nas contas correntes hoje**" = contas do dia a dia (CORRENTE + DINHEIRO,
+  `TIPOS_DIA_A_DIA` em `lib/api.ts`; Dinheiro junto foi o combinado com o Romulo); embaixo,
+  "**Demais contas:** total" com as pílulas de Poupança e Investimento.
+- Em aberto (sugerido, não decidido): Orçamento e "saldo previsto no fim do mês" ainda somam
+  TODAS as contas (inclusive investimento).
+- Local: V7 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V7-*.sql`.
+  O Romulo precisa trocar o tipo do "Itaú CDB" para Investimento na tela Contas.
+- Verificado: `mvn test` OK; API aceita INVESTIMENTO; navegador desktop e celular
+  (correntes -15 + 50 = 35; demais 1.000).
