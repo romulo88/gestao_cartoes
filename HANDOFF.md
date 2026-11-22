@@ -362,3 +362,12 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   (cobranças futuras, listradas) também em ordem decrescente e agora vêm NO TOPO da tabela.
   Painel/`/ver` reagrupam as faturas por conta própria - nada muda lá.
 - Verificado: `mvn test` OK; API e tela (20/11, 10/11, 03/11) num cartão de teste.
+
+## v18 - card "Despesas mensais" no painel (22/11, pedido do Romulo)
+
+- Abaixo dos saldos: total das despesas mensais (meses das contas fixas de DESPESA) do mês do
+  calendário, "N conta(s) · pago X · falta Y (n)", atrasadas em vermelho e barra de progresso
+  do pago. O card inteiro é link para **Contas fixas** (`/contas-fixas`).
+- Só frontend: o painel chama `GET /api/orcamento?mes=<mês atual>` e filtra `despesas` com
+  `recorrenteId`. Fica fora do link compartilhado (`/ver`), como saldos e últimos 7 dias.
+- Verificado no navegador (desktop e celular): total, atrasada, clique leva a Contas fixas.
