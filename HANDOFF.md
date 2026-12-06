@@ -22,7 +22,7 @@ Romulo: recadastrar tudo no sistema novo, sem importar a planilha).
 - O sistema **não registra pagamento** de fatura: "Aberta / Fechada / Venceu" é só calendário.
 - ~~Sessão em `localStorage` (uso pessoal), token de 7 dias~~ → desde a v10 (21/11): mesmo
   controle do condomínio - `sessionStorage` + 15 min de inatividade (ver v10 abaixo).
-- Produção em `romtechsolucoes.com.br/minhasfinancas` (basePath do Next, mesmo domínio do Commander; dez/2026 - antes planejado como `cartoes.romtechsolucoes.com.br`), projeto Compose separado (`/opt/cartoes`).
+- Produção em `romtechsolucoes.com.br/minhasfinancas` (basePath do Next, mesmo domínio do Commander; dez/2026 - antes planejado como `cartoes.romtechsolucoes.com.br`), projeto Compose separado (`/home/deploy/cartoes`).
 - Portas locais 5433/8081/3001 para coexistir com o Commander.
 
 ## Estado (v1)

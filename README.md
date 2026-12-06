@@ -15,7 +15,7 @@ cartoes-gestao/
 ├── docker-compose.yml        # Postgres (5433) + frontend containerizado (3001), dev local
 ├── backend/                  # API Spring Boot (porta 8081) - repositório gestao-cartoes
 ├── frontend/                 # Next.js - repositório próprio gestao-cartoes-web
-└── deploy/vps/               # compose + .env de PRODUÇÃO (vão para /opt/cartoes na VPS)
+└── deploy/vps/               # compose + .env de PRODUÇÃO (vão para /home/deploy/cartoes na VPS)
 ```
 
 Portas escolhidas para não brigar com o Commander rodando na mesma máquina (5432/8080/3000):

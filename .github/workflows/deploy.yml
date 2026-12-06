@@ -91,7 +91,7 @@ jobs:
             # flock serializa os dois repositorios entre si: 'compose up' simultaneos no
             # mesmo projeto disputam a criacao de rede/volume.
             flock /tmp/condominio-deploy.lock bash -c '
-              cd /opt/cartoes
+              cd /home/deploy/cartoes
               docker compose pull cartoes-backend
               docker compose up -d cartoes-backend
               docker image prune -f

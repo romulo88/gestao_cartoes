@@ -1,6 +1,6 @@
 # Deploy
 
-Mesma VPS e mesmo Traefik do Commander, em **projeto Compose separado** (`/opt/cartoes`):
+Mesma VPS e mesmo Traefik do Commander, em **projeto Compose separado** (`/home/deploy/cartoes`):
 banco, volumes e deploys independentes.
 
 ```
@@ -27,15 +27,15 @@ navegador ──HTTPS──> Traefik ──> romtechsolucoes.com.br/minhasfinanc
    `VPS_SSH_KEY` (pode ser a mesma chave de deploy do Commander).
 3. **VPS**:
    ```bash
-   sudo mkdir -p /opt/cartoes && sudo chown deploy:deploy /opt/cartoes
-   # copiar deploy/vps/docker-compose.yml e deploy/vps/.env.example (como .env) para /opt/cartoes
-   cd /opt/cartoes
+   mkdir -p /home/deploy/cartoes   # home do deploy: nao precisa de sudo (deploy nao tem sudo sem senha)
+   # copiar deploy/vps/docker-compose.yml e deploy/vps/.env.example (como .env) para /home/deploy/cartoes
+   cd /home/deploy/cartoes
    openssl rand -base64 48   # usar em DB_PASSWORD
    openssl rand -base64 48   # usar em JWT_SECRET
    nano .env && chmod 600 .env
    docker network ls         # achar a rede do Traefik -> TRAEFIK_NETWORK no .env
    ```
-4. **Conferir os labels do Traefik** em `/opt/cartoes/docker-compose.yml` contra os do
+4. **Conferir os labels do Traefik** em `/home/deploy/cartoes/docker-compose.yml` contra os do
    `/opt/condominio/docker-compose.yml`: nome do entrypoint HTTPS (`websecure`) e do
    certresolver (`le`) têm que ser **os mesmos** que o Commander usa.
 5. Push na `main` dos dois repositórios: primeiro `gestao-cartoes` (backend), depois
@@ -66,7 +66,7 @@ da imagem, não só recriar o container.
 
 ```bash
 ssh deploy@<ip-da-vps>
-cd /opt/cartoes
+cd /home/deploy/cartoes
 docker compose ps
 docker compose logs -f cartoes-backend
 docker compose exec -T cartoes-db pg_dump -U cartoes cartoes_gestao | gzip > backup-$(date +%F).sql.gz
