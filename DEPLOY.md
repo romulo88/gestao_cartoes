@@ -1,10 +1,10 @@
 # Deploy
 
-Mesma VPS e mesmo Traefik do Commander, em **projeto Compose separado** (`/opt/cartoes`):
+Mesma VPS e mesmo Traefik do Commander, em **projeto Compose separado** (`/home/deploy/cartoes`):
 banco, volumes e deploys independentes.
 
 ```
-navegador ──HTTPS──> Traefik ──> cartoes.romtechsolucoes.com.br ──> cartoes-web (Next, 3000)
+navegador ──HTTPS──> Traefik ──> romtechsolucoes.com.br/minhasfinancas ──> cartoes-web (Next, 3000)
                                                                        │ /api/* (rede interna)
                                                                        v
                                                          cartoes-backend (Spring, 8081)
@@ -20,24 +20,24 @@ navegador ──HTTPS──> Traefik ──> cartoes.romtechsolucoes.com.br ─�
 
 ## Primeira vez (uma vez só)
 
-1. **DNS** (Hostinger): registro A `cartoes` → IP da VPS.
+1. **DNS**: nada a fazer - usa o domínio raiz do Commander (`romtechsolucoes.com.br/minhasfinancas`).
 2. **GitHub**: criar os repositórios `romulo88/gestao-cartoes` (raiz do projeto, `frontend/`
    ignorado) e `romulo88/gestao-cartoes-web` (pasta `frontend/` com git próprio) - mesmo
    esquema do Commander. Em cada um, os secrets `VPS_HOST`, `VPS_USER` (`deploy`) e
    `VPS_SSH_KEY` (pode ser a mesma chave de deploy do Commander).
 3. **VPS**:
    ```bash
-   sudo mkdir -p /opt/cartoes && sudo chown deploy:deploy /opt/cartoes
-   # copiar deploy/vps/docker-compose.yml e deploy/vps/.env.example (como .env) para /opt/cartoes
-   cd /opt/cartoes
+   mkdir -p /home/deploy/cartoes   # home do deploy: nao precisa de sudo (deploy nao tem sudo sem senha)
+   # copiar deploy/vps/docker-compose.yml e deploy/vps/.env.example (como .env) para /home/deploy/cartoes
+   cd /home/deploy/cartoes
    openssl rand -base64 48   # usar em DB_PASSWORD
    openssl rand -base64 48   # usar em JWT_SECRET
    nano .env && chmod 600 .env
    docker network ls         # achar a rede do Traefik -> TRAEFIK_NETWORK no .env
    ```
-4. **Conferir os labels do Traefik** em `/opt/cartoes/docker-compose.yml` contra os do
+4. **Conferir os labels do Traefik** em `/home/deploy/cartoes/docker-compose.yml` contra os do
    `/opt/condominio/docker-compose.yml`: nome do entrypoint HTTPS (`websecure`) e do
-   certresolver (`letsencrypt`) têm que ser **os mesmos** que o Commander usa.
+   certresolver (`le`) têm que ser **os mesmos** que o Commander usa.
 5. Push na `main` dos dois repositórios: primeiro `gestao-cartoes` (backend), depois
    `gestao-cartoes-web`. O smoke test do backend só fica verde depois que o frontend estiver
    no ar (ele testa a API pelo proxy do frontend) - na primeira vez, rode o workflow do
@@ -66,7 +66,7 @@ da imagem, não só recriar o container.
 
 ```bash
 ssh deploy@<ip-da-vps>
-cd /opt/cartoes
+cd /home/deploy/cartoes
 docker compose ps
 docker compose logs -f cartoes-backend
 docker compose exec -T cartoes-db pg_dump -U cartoes cartoes_gestao | gzip > backup-$(date +%F).sql.gz

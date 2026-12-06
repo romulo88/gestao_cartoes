@@ -71,7 +71,9 @@ public class SecurityConfig {
                 "http://192.168.*.*:*",
                 "https://*.ngrok-free.app",
                 "https://*.ngrok-free.dev",
-                "https://cartoes.romtechsolucoes.com.br"));
+                // Produção: romtechsolucoes.com.br/minhasfinancas (mesmo domínio do Commander).
+                "https://romtechsolucoes.com.br",
+                "https://www.romtechsolucoes.com.br"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

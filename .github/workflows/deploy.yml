@@ -91,7 +91,7 @@ jobs:
             # flock serializa os dois repositorios entre si: 'compose up' simultaneos no
             # mesmo projeto disputam a criacao de rede/volume.
             flock /tmp/condominio-deploy.lock bash -c '
-              cd /opt/cartoes
+              cd /home/deploy/cartoes
               docker compose pull cartoes-backend
               docker compose up -d cartoes-backend
               docker image prune -f
@@ -128,7 +128,7 @@ jobs:
       - name: Conferir o caminho publico ate a API
         run: |
           for i in $(seq 1 30); do
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://cartoes.romtechsolucoes.com.br/api/cartoes || true)
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://romtechsolucoes.com.br/minhasfinancas/api/cartoes || true)
             echo "tentativa $i: HTTP $codigo"
             if [ "$codigo" = "401" ]; then
               echo "OK - API respondendo atras do frontend."
@@ -137,6 +137,6 @@ jobs:
             sleep 10
           done
           echo "Nao obtive 401 em 5 minutos. Suspeitos: frontend ainda nao publicado (primeiro"
-          echo "deploy: publique o gestao-cartoes-web), registro A de cartoes.* ausente, ou"
+          echo "deploy: publique o gestao-cartoes-web), router /minhasfinancas do Traefik, ou"
           echo "BACKEND_URL do build do frontend diferente de http://cartoes-backend:8081."
           exit 1
