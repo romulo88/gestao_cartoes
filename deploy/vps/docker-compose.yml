@@ -1,4 +1,4 @@
-# PRODUÇÃO - copiar para /home/deploy/cartoes/docker-compose.yml na VPS (junto com o .env).
+# PRODUÇÃO - copiar para /opt/cartoes/docker-compose.yml na VPS (junto com o .env).
 # Projeto Compose separado do Commander (/opt/condominio): banco, volumes e deploys
 # independentes. Só o Traefik é compartilhado - os serviços públicos entram na rede dele.
 #
@@ -25,6 +25,10 @@ services:
       POSTGRES_DB: cartoes_gestao
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    # Só no loopback da VPS: nada exposto na internet. Acesso externo (DBeaver etc.) por
+    # túnel SSH: ssh -L 5432:127.0.0.1:5432 deploy@<vps>.
+    ports:
+      - "127.0.0.1:5432:5432"
     networks: [interna]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cartoes -d cartoes_gestao"]
