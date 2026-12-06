@@ -2,10 +2,11 @@
 # Projeto Compose separado do Commander (/opt/condominio): banco, volumes e deploys
 # independentes. Só o Traefik é compartilhado - os serviços públicos entram na rede dele.
 #
-# ⚠️ Conferir com o /opt/condominio/docker-compose.yml antes de subir:
-#   - nome da rede do Traefik (TRAEFIK_NETWORK no .env)
-#   - nome do entrypoint HTTPS ("websecure" abaixo) e do certresolver ("letsencrypt")
-# Copie os mesmos nomes que os labels do Commander usam.
+# Endereço: https://romtechsolucoes.com.br/minhasfinancas (basePath do Next, definido no
+# build - ver workflow do gestao_cartoes_web). Mesmo esquema do /commander: PathPrefix sem
+# StripPrefix, o próprio Next responde sob o prefixo.
+# Nomes conferidos com o /opt/condominio/docker-compose.yml (Commander): rede
+# "condominio_default" (TRAEFIK_NETWORK no .env), entrypoint "websecure", certresolver "le".
 #
 # ⚠️ Nomes de serviço com prefixo "cartoes-" DE PROPÓSITO: o frontend entra na rede do
 # Traefik, onde também estão os containers do Commander. Se algum serviço daqui se chamasse
@@ -56,9 +57,9 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=${TRAEFIK_NETWORK}
-      - traefik.http.routers.cartoes-web.rule=Host(`cartoes.romtechsolucoes.com.br`)
+      - traefik.http.routers.cartoes-web.rule=(Host(`romtechsolucoes.com.br`) || Host(`www.romtechsolucoes.com.br`)) && PathPrefix(`/minhasfinancas`)
       - traefik.http.routers.cartoes-web.entrypoints=websecure
-      - traefik.http.routers.cartoes-web.tls.certresolver=letsencrypt
+      - traefik.http.routers.cartoes-web.tls.certresolver=le
       - traefik.http.services.cartoes-web.loadbalancer.server.port=3000
 
 networks:

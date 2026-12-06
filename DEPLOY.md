@@ -4,7 +4,7 @@ Mesma VPS e mesmo Traefik do Commander, em **projeto Compose separado** (`/opt/c
 banco, volumes e deploys independentes.
 
 ```
-navegador ──HTTPS──> Traefik ──> cartoes.romtechsolucoes.com.br ──> cartoes-web (Next, 3000)
+navegador ──HTTPS──> Traefik ──> romtechsolucoes.com.br/minhasfinancas ──> cartoes-web (Next, 3000)
                                                                        │ /api/* (rede interna)
                                                                        v
                                                          cartoes-backend (Spring, 8081)
@@ -20,7 +20,7 @@ navegador ──HTTPS──> Traefik ──> cartoes.romtechsolucoes.com.br ─�
 
 ## Primeira vez (uma vez só)
 
-1. **DNS** (Hostinger): registro A `cartoes` → IP da VPS.
+1. **DNS**: nada a fazer - usa o domínio raiz do Commander (`romtechsolucoes.com.br/minhasfinancas`).
 2. **GitHub**: criar os repositórios `romulo88/gestao-cartoes` (raiz do projeto, `frontend/`
    ignorado) e `romulo88/gestao-cartoes-web` (pasta `frontend/` com git próprio) - mesmo
    esquema do Commander. Em cada um, os secrets `VPS_HOST`, `VPS_USER` (`deploy`) e
@@ -37,7 +37,7 @@ navegador ──HTTPS──> Traefik ──> cartoes.romtechsolucoes.com.br ─�
    ```
 4. **Conferir os labels do Traefik** em `/opt/cartoes/docker-compose.yml` contra os do
    `/opt/condominio/docker-compose.yml`: nome do entrypoint HTTPS (`websecure`) e do
-   certresolver (`letsencrypt`) têm que ser **os mesmos** que o Commander usa.
+   certresolver (`le`) têm que ser **os mesmos** que o Commander usa.
 5. Push na `main` dos dois repositórios: primeiro `gestao-cartoes` (backend), depois
    `gestao-cartoes-web`. O smoke test do backend só fica verde depois que o frontend estiver
    no ar (ele testa a API pelo proxy do frontend) - na primeira vez, rode o workflow do
