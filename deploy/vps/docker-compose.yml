@@ -25,6 +25,10 @@ services:
       POSTGRES_DB: cartoes_gestao
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    # Só no loopback da VPS: nada exposto na internet. Acesso externo (DBeaver etc.) por
+    # túnel SSH: ssh -L 5432:127.0.0.1:5432 deploy@<vps>.
+    ports:
+      - "127.0.0.1:5432:5432"
     networks: [interna]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cartoes -d cartoes_gestao"]
