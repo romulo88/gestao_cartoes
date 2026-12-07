@@ -40,8 +40,10 @@ public class CompraService {
 
     @Transactional(readOnly = true)
     public PaginaResponse<CompraResponse> listar(
-            Integer usuarioId, Integer cartaoId, Integer categoriaId, String busca, boolean somenteEmAberto, int pagina) {
+            Integer usuarioId, Integer cartaoId, Integer categoriaId, String busca, boolean somenteEmAberto, boolean somenteFixas,
+            int pagina) {
         Specification<Compra> spec = CompraSpecs.doUsuario(usuarioId);
+        if (somenteFixas) spec = spec.and(CompraSpecs.fixasAvulsas());
         if (cartaoId != null) spec = spec.and(CompraSpecs.doCartao(cartaoId));
         if (categoriaId != null) spec = spec.and(CompraSpecs.daCategoria(categoriaId));
         if (busca != null && !busca.isBlank()) spec = spec.and(CompraSpecs.descricaoContem(busca));

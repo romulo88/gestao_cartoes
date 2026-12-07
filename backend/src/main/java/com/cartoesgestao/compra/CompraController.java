@@ -29,8 +29,9 @@ public class CompraController {
             @RequestParam(required = false) Integer categoriaId,
             @RequestParam(required = false) String busca,
             @RequestParam(defaultValue = "false") boolean emAberto,
+            @RequestParam(defaultValue = "false") boolean fixas,
             @RequestParam(defaultValue = "0") int pagina) {
-        return service.listar(u.id(), cartaoId, categoriaId, busca, emAberto, pagina);
+        return service.listar(u.id(), cartaoId, categoriaId, busca, emAberto, fixas, pagina);
     }
 
     /** Em qual fatura cai uma compra nesse cartão nessa data. */

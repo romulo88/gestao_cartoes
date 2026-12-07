@@ -481,3 +481,18 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   navegador desktop e celular (dez/26 4.785,65 - 623,32 = 4.162,33; jan/27 com previstos fixos
   fora; preferência mantida ao recarregar).
 - Deploy: backend primeiro (o front lê os campos novos).
+
+## v25 - Contas fixas mostra as fixas do cartão (07/12, pedido do Romulo)
+
+- Problema dele: o link "Contas fixas" do Orçamento abria só o cadastro de contas fixas; as
+  recorrências e compras de cartão marcadas "Despesa fixa" não apareciam.
+- Tela **Contas fixas**: nova seção "Fixas no cartão" embaixo de Receitas/Despesas, com as
+  recorrências fixas ativas e não encerradas (valor por mês = `valorMensal`) e as compras
+  marcadas fixa com parcela a vencer (valor da parcela). Cada linha leva para Recorrentes ou
+  Lançamentos. Total "R$ X por mês" próprio, **fora** dos totais de contas fixas (já está na
+  fatura; mesma decisão da v21).
+- Backend: `GET /api/compras?fixas=true` (`CompraSpecs.fixasAvulsas`: `fixa` e sem
+  `recorrenciaId`; as geradas por recorrência entram pela recorrência). Sem migration.
+- Verificado: `mvn test`, tsc, lint; API numa conta de teste (só a compra fixa volta, sem a
+  comum e sem as geradas por recorrência); navegador desktop e celular (sem estouro).
+- Deploy: backend primeiro (sem o parâmetro novo o filtro é ignorado e viriam todas as compras).

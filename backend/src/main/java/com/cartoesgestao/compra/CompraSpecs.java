@@ -31,6 +31,11 @@ final class CompraSpecs {
         return (root, q, cb) -> cb.like(cb.lower(root.<String>get("descricao")), padrao);
     }
 
+    /** Compras marcadas como despesa fixa e lançadas à mão (as geradas por recorrência seguem a recorrência). */
+    static Specification<Compra> fixasAvulsas() {
+        return (root, q, cb) -> cb.and(cb.isTrue(root.get("fixa")), cb.isNull(root.get("recorrenciaId")));
+    }
+
     /** Compras com alguma parcela numa fatura que ainda não venceu. {@code desdePorCartao}:
      * id do cartão -> primeira fatura não vencida dele (ver RegraFatura.primeiraNaoVencida). */
     static Specification<Compra> comParcelaAVencer(Map<Integer, LocalDate> desdePorCartao) {
