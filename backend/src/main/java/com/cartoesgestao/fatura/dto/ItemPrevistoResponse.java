@@ -12,5 +12,6 @@ public record ItemPrevistoResponse(
         int numeroParcela,
         int qtdParcelas,
         BigDecimal valor,
-        Ref categoria) {
+        Ref categoria,
+        boolean fixa) {
 }

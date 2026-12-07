@@ -4,6 +4,7 @@ import com.cartoesgestao.compra.dto.Ref;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/** @param fixa despesa fixa: compra marcada como fixa ou gerada por recorrência fixa. */
 public record ItemFaturaResponse(
         Integer compraId,
         String descricao,
@@ -11,5 +12,6 @@ public record ItemFaturaResponse(
         int numeroParcela,
         int qtdParcelas,
         BigDecimal valor,
-        Ref categoria) {
+        Ref categoria,
+        boolean fixa) {
 }

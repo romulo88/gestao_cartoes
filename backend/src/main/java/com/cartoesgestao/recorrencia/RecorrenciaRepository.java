@@ -23,6 +23,10 @@ public interface RecorrenciaRepository extends JpaRepository<Recorrencia, Intege
 
     boolean existsByCartaoId(Integer cartaoId);
 
+    /** Recorrências marcadas como despesa fixa (ativas ou não: o que já geraram continua fixo). */
+    @Query("select r.id from Recorrencia r where r.usuarioId = :usuarioId and r.fixa = true")
+    List<Integer> idsFixas(@Param("usuarioId") Integer usuarioId);
+
     /** Recorrências com cobrança vencida até {@code hoje} ainda não gerada (de todos os usuários). */
     @Query("select r.id from Recorrencia r where r.ativa = true and r.proximaCobranca <= :hoje")
     List<Integer> idsPendentes(@Param("hoje") LocalDate hoje);

@@ -44,6 +44,17 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Integer> {
     List<TotalAgrupado> totaisPorCartaoEMes(
             @Param("usuarioId") Integer usuarioId, @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 
+    /** Igual a {@link #totaisPorCartaoEMes}, só das despesas fixas (mesma regra de {@link #fixasDaFatura}). */
+    @Query("""
+            select new com.cartoesgestao.dashboard.dto.TotalAgrupado(c.cartao.id, p.competencia, sum(p.valor))
+              from Parcela p join p.compra c
+             where c.usuarioId = :usuarioId and p.competencia between :inicio and :fim
+               and (c.fixa = true or c.recorrenciaId in (select r.id from Recorrencia r where r.fixa = true))
+             group by c.cartao.id, p.competencia
+            """)
+    List<TotalAgrupado> totaisFixosPorCartaoEMes(
+            @Param("usuarioId") Integer usuarioId, @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
     /** Total por categoria num mês. chave = id da categoria (null = sem categoria). */
     @Query("""
             select new com.cartoesgestao.dashboard.dto.TotalAgrupado(cat.id, p.competencia, sum(p.valor))

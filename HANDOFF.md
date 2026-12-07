@@ -463,3 +463,21 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - O card é um botão (abre a edição): o clique no gráfico só escolhe a barra (stopPropagation).
   Bug achado no teste e corrigido: com mouse, hover selecionava e o clique desmarcava.
 - Verificado: `mvn test`, tsc, lint; endpoint na conta de carga; navegador desktop e celular.
+
+## v24 - fatura sem as despesas fixas (07/12, pedido do Romulo)
+
+- Problema dele: o seguro do carro (compra parcelada marcada "Despesa fixa") deixa a fatura com
+  cara de alta e esconde quanto ainda dá para gastar.
+- **Faturas**: total decomposto em "Fixos X · variáveis Y"; botão **Ocultar fixos** tira da
+  lista e dos totais as compras fixas e os previstos de recorrência fixa (gasto variável). A
+  escolha fica no `localStorage` (`cartoes:faturas:semFixos`). Selo roxo "fixa" nos itens.
+- **Cartões**: barras divididas - fixo embaixo em cor clara, variável em cima em cor cheia; no
+  resumo "Fixos R$ X · fora deles R$ Y"; mês escolhido mostra fixos e variáveis.
+- Regra de "fixa" igual à do Orçamento (v21): compra marcada OU gerada por recorrência fixa
+  (`RecorrenciaRepository.idsFixas`, `ParcelaRepository.totaisFixosPorCartaoEMes`). Backend:
+  `fixa` em `ItemFaturaResponse`/`ItemPrevistoResponse`, `totalFixo` em `FaturaResponse` e
+  `FaturasDoMesResponse`, `fixo`/`comprometidoFixo` em `ProximasFaturas` (4 SQL). Sem migration.
+- Verificado: `mvn test`, tsc, lint; API na conta de carga (somas por cartão e mês batem);
+  navegador desktop e celular (dez/26 4.785,65 - 623,32 = 4.162,33; jan/27 com previstos fixos
+  fora; preferência mantida ao recarregar).
+- Deploy: backend primeiro (o front lê os campos novos).

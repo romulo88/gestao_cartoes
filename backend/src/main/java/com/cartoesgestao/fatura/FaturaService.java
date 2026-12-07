@@ -20,9 +20,11 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,7 +52,8 @@ public class FaturaService {
                     r.getCartao().getDiaFechamento(), r.getCartao().getDiaVencimento(), r.getValor(), r.getQtdParcelas(), competencia, competencia)) {
                 porCartao.computeIfAbsent(r.getCartao().getId(), k -> new ArrayList<>()).add(new ItemPrevistoResponse(
                         r.getId(), r.getDescricao(), p.dataCobranca(), p.numero(), p.qtdParcelas(), p.valor(),
-                        cat == null ? null : new Ref(cat.getId(), cat.getNome(), cat.getCor())));
+                        cat == null ? null : new Ref(cat.getId(), cat.getNome(), cat.getCor()),
+                        Boolean.TRUE.equals(r.getFixa())));
             }
         }
         porCartao.values().forEach(l -> l.sort(Comparator.comparing(ItemPrevistoResponse::dataCobranca).reversed()));
@@ -78,10 +81,12 @@ public class FaturaService {
             porCartao.computeIfAbsent(p.getCompra().getCartao().getId(), k -> new ArrayList<>()).add(p);
         }
         Map<Integer, List<ItemPrevistoResponse>> previstos = previstosPorCartao(usuarioId, competencia);
+        Set<Integer> recorrenciasFixas = new HashSet<>(recorrenciaRepository.idsFixas(usuarioId));
         LocalDate hoje = LocalDate.now();
         List<FaturaResponse> faturas = new ArrayList<>();
         BigDecimal totalGeral = BigDecimal.ZERO;
         BigDecimal previstoGeral = BigDecimal.ZERO;
+        BigDecimal fixoGeral = BigDecimal.ZERO;
         for (Cartao cartao : cartaoRepository.findByUsuarioIdOrderByNomeAsc(usuarioId)) {
             List<Parcela> parcelas = porCartao.getOrDefault(cartao.getId(), List.of());
             List<ItemPrevistoResponse> previstosDoCartao = previstos.getOrDefault(cartao.getId(), List.of());
@@ -89,24 +94,29 @@ public class FaturaService {
             BigDecimal totalPrevisto = previstosDoCartao.stream().map(ItemPrevistoResponse::valor).reduce(BigDecimal.ZERO, BigDecimal::add);
 
             BigDecimal total = BigDecimal.ZERO;
+            BigDecimal totalFixo = BigDecimal.ZERO;
             List<ItemFaturaResponse> itens = new ArrayList<>();
             for (Parcela p : parcelas) {
                 Compra c = p.getCompra();
+                boolean fixa = Boolean.TRUE.equals(c.getFixa())
+                        || (c.getRecorrenciaId() != null && recorrenciasFixas.contains(c.getRecorrenciaId()));
                 var cat = c.getCategoria();
                 itens.add(new ItemFaturaResponse(
                         c.getId(), c.getDescricao(), c.getDataCompra(), p.getNumero(), c.getQtdParcelas(), p.getValor(),
-                        cat == null ? null : new Ref(cat.getId(), cat.getNome(), cat.getCor())));
+                        cat == null ? null : new Ref(cat.getId(), cat.getNome(), cat.getCor()), fixa));
                 total = total.add(p.getValor());
+                if (fixa) totalFixo = totalFixo.add(p.getValor());
             }
             LocalDate fechamento = RegraFatura.dataFechamento(competencia, cartao.getDiaFechamento(), cartao.getDiaVencimento());
             LocalDate vencimento = RegraFatura.dataVencimento(competencia, cartao.getDiaVencimento());
             String situacao = hoje.isBefore(fechamento) ? "aberta" : hoje.isAfter(vencimento) ? "vencida" : "fechada";
             faturas.add(new FaturaResponse(
                     new Ref(cartao.getId(), cartao.getNome(), cartao.getCor()),
-                    competencia, fechamento, vencimento, situacao, total, itens, totalPrevisto, previstosDoCartao));
+                    competencia, fechamento, vencimento, situacao, total, totalFixo, itens, totalPrevisto, previstosDoCartao));
             totalGeral = totalGeral.add(total);
             previstoGeral = previstoGeral.add(totalPrevisto);
+            fixoGeral = fixoGeral.add(totalFixo);
         }
-        return new FaturasDoMesResponse(competencia, totalGeral, previstoGeral, faturas);
+        return new FaturasDoMesResponse(competencia, totalGeral, fixoGeral, previstoGeral, faturas);
     }
 }

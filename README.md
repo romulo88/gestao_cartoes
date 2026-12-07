@@ -182,7 +182,7 @@ página `frontend/src/app/ver`).
 | POST | `/api/auth/aparelho/renovar`, `/api/auth/aparelho/sair` | públicos; token de aparelho no corpo |
 | GET/DELETE | `/api/auth/aparelhos`, `DELETE /api/auth/aparelhos/{id}` | aparelhos com "Manter conectado" |
 | GET/POST/PUT/DELETE | `/api/cartoes`, `/api/categorias` | CRUD do usuário logado |
-| GET | `/api/cartoes/proximas-faturas` | gráfico do card de cada cartão: parcelas das próximas faturas (até 12 meses) + recorrentes previstos |
+| GET | `/api/cartoes/proximas-faturas` | gráfico do card de cada cartão: parcelas das próximas faturas (até 12 meses) + recorrentes previstos; `fixo` = parte de despesas fixas |
 | GET | `/api/categorias/sugestao?descricao=` | categoria sugerida (ver abaixo) |
 | GET | `/api/compras?cartaoId&categoriaId&busca&emAberto&pagina` | 30 por página |
 | GET | `/api/compras/previsao-fatura?cartaoId&dataCompra` | "em qual fatura cai?" |
@@ -198,7 +198,7 @@ página `frontend/src/app/ver`).
 | POST/DELETE | `/api/orcamento/faturas/{cartaoId}/{mes}/pagamento` | pagar fatura / desfazer |
 | GET/POST/DELETE | `/api/compartilhamentos` | links do painel; o POST devolve o token uma única vez |
 | GET | `/api/publico/painel/{info,dashboard,faturas}` | **sem login**, header `X-Painel-Token` |
-| GET | `/api/faturas?mes=2026-12` | uma fatura por cartão, com os itens |
+| GET | `/api/faturas?mes=2026-12` | uma fatura por cartão, com os itens (`fixa` por item e `totalFixo`: despesas fixas, para o "Ocultar fixos") |
 | GET | `/api/dashboard?mes=2026-12` | totais, limites, categorias, série de 13 meses |
 
 Toda tabela de domínio tem `usuario_id` e toda consulta filtra pelo usuário do token.
