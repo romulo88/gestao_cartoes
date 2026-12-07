@@ -430,3 +430,22 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   marcada depois puxa a compra já gerada); navegador desktop e celular (sem estouro).
 - Local: V8 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V8-*.sql`.
   Produção: V8 só acrescenta colunas; backup do banco da VPS antes do deploy por precaução.
+
+## v22 - consultas mais leves (07/12, revisão pedida pelo Romulo)
+
+- **Painel**: os cards "Despesas mensais" e "Já devo em" usavam dois `GET /api/orcamento`
+  inteiros (~34 SQL). Agora `GET /api/orcamento/painel` (`OrcamentoService.painel`): um
+  `doPeriodo` dos dois meses + faturas do mês seguinte, 6 SQL. Mesmos números (conferido
+  contra o Orçamento de dez/jan nas duas contas de teste). Front: `orcamentoDoPainel`,
+  tipo `ProximoMesPainel` no `CardProximoMes`.
+- **Orçamento**: 17 → 11 SQL. Uma busca de faturas (mês da tela ∪ início do controle..mês
+  seguinte, filtrada em memória), uma de pendentes (até max(hoje+7, fim do mês)), e início do
+  controle / conta padrão tirados da lista de contas já carregada. Resposta idêntica byte a
+  byte à da versão anterior (9 meses x 2 contas comparados).
+- Migration `V9__indices_consultas.sql`: só índices - transferências por (origem, data) e
+  (destino, data) (saldo de cada conta e extrato), parcelas (compra_id, competencia),
+  pagamentos_fatura (usuario_id, competencia).
+- Local: V9 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V9-*.sql`.
+  Produção: só índices (tabelas pequenas, cria na hora); backup da VPS antes por precaução.
+- Ficou para depois (item 4 da revisão): dashboard com intervalo aberto até 2200 e saldos
+  calculados duas vezes.

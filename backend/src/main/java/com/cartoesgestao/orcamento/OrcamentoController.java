@@ -2,6 +2,7 @@ package com.cartoesgestao.orcamento;
 
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.OrcamentoResponse;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PagarFaturaRequest;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PainelOrcamento;
 import com.cartoesgestao.security.UsuarioAutenticado;
 import jakarta.validation.Valid;
 import java.time.YearMonth;
@@ -26,6 +27,12 @@ public class OrcamentoController {
             @AuthenticationPrincipal UsuarioAutenticado u,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes) {
         return service.doMes(u.id(), mes != null ? mes : YearMonth.now());
+    }
+
+    /** Cards do painel (despesas mensais e "Já devo em"): mês de hoje e o seguinte. */
+    @GetMapping("/painel")
+    public PainelOrcamento painel(@AuthenticationPrincipal UsuarioAutenticado u) {
+        return service.painel(u.id());
     }
 
     @PostMapping("/faturas/{cartaoId}/{mes}/pagamento")

@@ -92,4 +92,28 @@ public final class OrcamentoDtos {
             List<FixaCartao> fixasCartao,
             BigDecimal fixasCartaoTotal) {
     }
+
+    /** Fatura do mês seguinte no painel: só o que o card "Já devo em" usa. */
+    public record FaturaPainel(Ref cartao, BigDecimal total, boolean aberta, PagamentoInfo pagamento) {
+    }
+
+    /** Mês seguinte no painel: despesas (fixas e agendadas), faturas e receitas previstas. */
+    public record ProximoMesPainel(
+            YearMonth mes,
+            List<MovimentoResponse> despesas,
+            List<FaturaPainel> faturas,
+            BigDecimal receitasPrevisto) {
+    }
+
+    /**
+     * Resumo leve para os cards do painel (despesas mensais e "Já devo em"), no lugar de dois
+     * Orçamentos inteiros (eram ~34 SQL; este faz ~6 além da geração das contas fixas).
+     *
+     * @param despesasFixasAtual despesas de contas fixas do mês de hoje (com a situação).
+     */
+    public record PainelOrcamento(
+            YearMonth mesAtual,
+            List<MovimentoResponse> despesasFixasAtual,
+            ProximoMesPainel proximo) {
+    }
 }

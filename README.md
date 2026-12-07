@@ -193,6 +193,7 @@ página `frontend/src/app/ver`).
 | GET/POST/PUT/DELETE | `/api/contas-fixas` | receitas/despesas mensais |
 | GET | `/api/dashboard/recentes?dias=7` | painel "Últimos 7 dias": compras, receitas/despesas pagas, faturas pagas, transferências (1-31 dias) |
 | GET | `/api/orcamento?mes=2026-12` | tela do mês (gera as contas fixas pendentes antes) |
+| GET | `/api/orcamento/painel` | cards do painel: despesas mensais do mês de hoje e "Já devo em" do seguinte |
 | POST/DELETE | `/api/orcamento/faturas/{cartaoId}/{mes}/pagamento` | pagar fatura / desfazer |
 | GET/POST/DELETE | `/api/compartilhamentos` | links do painel; o POST devolve o token uma única vez |
 | GET | `/api/publico/painel/{info,dashboard,faturas}` | **sem login**, header `X-Painel-Token` |

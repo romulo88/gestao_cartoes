@@ -19,7 +19,10 @@ import com.cartoesgestao.movimento.MovimentoService;
 import com.cartoesgestao.movimento.TipoMovimento;
 import com.cartoesgestao.movimento.dto.MovimentoDtos.MovimentoResponse;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.FaturaOrcamento;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.FaturaPainel;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.FixaCartao;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PainelOrcamento;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.ProximoMesPainel;
 import com.cartoesgestao.recorrencia.Recorrencia;
 import com.cartoesgestao.recorrencia.RecorrenciaRepository;
 import com.cartoesgestao.recorrencia.RegraRecorrencia;
@@ -35,7 +38,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -88,12 +90,16 @@ public class OrcamentoService {
         movimentoService.gerarDoUsuario(usuarioId);
 
         LocalDate hoje = LocalDate.now();
-        LocalDate inicio = contaService.inicioDoControle(usuarioId);
         LocalDate de = mes.atDay(1);
         LocalDate fim = mes.atEndOfMonth();
-        Optional<Conta> padrao = contaService.padrao(usuarioId);
 
         List<ContaResponse> contas = contaService.listar(usuarioId);
+        // Início do controle e conta padrão saem da lista já carregada (antes eram 2 consultas
+        // a mais): mesma regra de ContaRepository.inicioDoControle e findByUsuarioIdAndPadraoTrue.
+        LocalDate inicio = contas.stream().map(ContaResponse::dataSaldoInicial).filter(d -> d != null)
+                .min(Comparator.naturalOrder()).orElse(null);
+        Ref padrao = contas.stream().filter(ContaResponse::padrao).findFirst()
+                .map(c -> new Ref(c.id(), c.nome(), c.cor())).orElse(null);
         // Saldo do orçamento = só contas do dia a dia (corrente + dinheiro); poupança e
         // investimento são reserva e ficam fora (pedido do Romulo, 22/11).
         Set<Integer> diaADia = contas.stream().filter(c -> c.tipo().diaADia()).map(ContaResponse::id).collect(Collectors.toSet());
@@ -106,10 +112,20 @@ public class OrcamentoService {
             (m.getTipo() == TipoMovimento.RECEITA ? receitas : despesas).add(r);
         }
 
+        // Uma busca de faturas só: o mês da tela e, com contas, do início do controle até o mês
+        // seguinte ao de hoje (atrasados / próximos 7 dias / saldo previsto). Antes eram duas.
+        YearMonth mesHoje = YearMonth.from(hoje);
+        YearMonth mesInicio = inicio != null ? YearMonth.from(inicio) : null;
+        // Faturas sem pagamento do início do controle até o mês seguinte ao de hoje (vence em 7 dias).
+        YearMonth ateFaturas = mes.isAfter(mesHoje.plusMonths(1)) ? mes : mesHoje.plusMonths(1);
+        List<FaturaCalc> todasFaturas = inicio == null ? faturas(usuarioId, mes, mes)
+                : faturas(usuarioId, mesInicio.isBefore(mes) ? mesInicio : mes, ateFaturas.isAfter(mes) ? ateFaturas : mes);
+
         List<FaturaOrcamento> faturas = new ArrayList<>();
-        for (FaturaCalc f : faturas(usuarioId, mes, mes)) {
+        for (FaturaCalc f : todasFaturas) {
+            if (!f.competencia().equals(mes)) continue;
             Cartao c = f.cartao();
-            Conta sugerida = c.getContaPagamento() != null ? c.getContaPagamento() : padrao.orElse(null);
+            Ref sugerida = c.getContaPagamento() != null ? ref(c.getContaPagamento()) : padrao;
             PagamentoFatura p = f.pagamento();
             faturas.add(new FaturaOrcamento(
                     new Ref(c.getId(), c.getNome(), c.getCor()),
@@ -120,7 +136,7 @@ public class OrcamentoService {
                     hoje.isBefore(RegraFatura.dataFechamento(mes, c.getDiaFechamento(), c.getDiaVencimento())),
                     RegraOrcamento.situacao(f.vencimento(), p != null, hoje, inicio),
                     p == null ? null : new PagamentoInfo(p.getId(), p.getValor(), p.getDataPagamento(), ref(p.getConta())),
-                    sugerida == null ? null : ref(sugerida)));
+                    sugerida));
         }
 
         BigDecimal receitasPrevisto = soma(receitas.stream().map(MovimentoResponse::valor).toList());
@@ -135,19 +151,19 @@ public class OrcamentoService {
         Resumo proximos = new Resumo(0, BigDecimal.ZERO);
         BigDecimal saldoPrevisto = null;
         if (inicio != null) {
-            YearMonth mesInicio = YearMonth.from(inicio);
-            YearMonth mesHoje = YearMonth.from(hoje);
-            // Faturas sem pagamento do início do controle até o mês seguinte ao de hoje (vence em 7 dias).
-            YearMonth ateFaturas = mes.isAfter(mesHoje.plusMonths(1)) ? mes : mesHoje.plusMonths(1);
-            List<FaturaCalc> semPagamento = faturas(usuarioId, mesInicio, ateFaturas).stream()
+            List<FaturaCalc> semPagamento = todasFaturas.stream()
+                    .filter(f -> !f.competencia().isBefore(mesInicio) && !f.competencia().isAfter(ateFaturas))
                     .filter(f -> f.pagamento() == null && !f.vencimento().isBefore(inicio))
                     .toList();
 
+            // Uma busca de pendentes só (até o mais longe dos dois cortes), filtrada abaixo.
+            LocalDate em7 = hoje.plusDays(7);
+            List<Movimento> pendentes = movimentoRepository.pendentes(usuarioId, inicio, em7.isAfter(fim) ? em7 : fim);
+
             List<BigDecimal> valoresAtrasados = new ArrayList<>();
             List<BigDecimal> valoresProximos = new ArrayList<>();
-            LocalDate em7 = hoje.plusDays(7);
-            for (Movimento m : movimentoRepository.pendentes(usuarioId, inicio, em7)) {
-                if (m.getTipo() != TipoMovimento.DESPESA) continue;
+            for (Movimento m : pendentes) {
+                if (m.getTipo() != TipoMovimento.DESPESA || m.getVencimento().isAfter(em7)) continue;
                 (m.getVencimento().isBefore(hoje) ? valoresAtrasados : valoresProximos).add(m.getValor());
             }
             for (FaturaCalc f : semPagamento) {
@@ -161,7 +177,8 @@ public class OrcamentoService {
             saldoPrevisto = soma(contaService.saldosEm(usuarioId, fim).entrySet().stream()
                     .filter(e -> diaADia.contains(e.getKey())).map(Map.Entry::getValue).toList());
             if (!fim.isBefore(hoje)) {
-                for (Movimento m : movimentoRepository.pendentes(usuarioId, inicio, fim)) {
+                for (Movimento m : pendentes) {
+                    if (m.getVencimento().isAfter(fim)) continue;
                     // Pendente marcado para sair/entrar numa poupança ou investimento não mexe aqui.
                     if (m.getConta() != null && !diaADia.contains(m.getConta().getId())) continue;
                     saldoPrevisto = m.getTipo() == TipoMovimento.RECEITA
@@ -178,6 +195,46 @@ public class OrcamentoService {
         return new OrcamentoResponse(mes, hoje, contas, saldoHoje, saldoPrevisto, receitas, despesas, faturas,
                 receitasPrevisto, receitasRealizado, despesasPrevisto, despesasRealizado, atrasados, proximos, inicio,
                 fixas, soma(fixas.stream().map(FixaCartao::valor).toList()));
+    }
+
+    /**
+     * Cards do painel: despesas de contas fixas do mês de hoje e o que já se deve no seguinte.
+     * Mesmos valores do Orçamento desses meses, sem saldos, atrasados nem fixas no cartão.
+     */
+    @Transactional
+    public PainelOrcamento painel(Integer usuarioId) {
+        movimentoService.gerarDoUsuario(usuarioId);
+
+        LocalDate hoje = LocalDate.now();
+        LocalDate inicio = contaService.inicioDoControle(usuarioId);
+        YearMonth atual = YearMonth.from(hoje);
+        YearMonth proximo = atual.plusMonths(1);
+
+        List<MovimentoResponse> fixasAtual = new ArrayList<>();
+        List<MovimentoResponse> despesasProximo = new ArrayList<>();
+        BigDecimal receitasProximo = BigDecimal.ZERO;
+        for (Movimento m : movimentoRepository.doPeriodo(usuarioId, atual.atDay(1), proximo.atEndOfMonth())) {
+            boolean doProximo = YearMonth.from(m.getVencimento()).equals(proximo);
+            if (m.getTipo() == TipoMovimento.RECEITA) {
+                if (doProximo && m.getValor() != null) receitasProximo = receitasProximo.add(m.getValor());
+            } else if (doProximo) {
+                despesasProximo.add(MovimentoResponse.de(m, hoje, inicio));
+            } else if (m.getRecorrenteId() != null) {
+                fixasAtual.add(MovimentoResponse.de(m, hoje, inicio));
+            }
+        }
+
+        List<FaturaPainel> faturas = new ArrayList<>();
+        for (FaturaCalc f : faturas(usuarioId, proximo, proximo)) {
+            Cartao c = f.cartao();
+            PagamentoFatura p = f.pagamento();
+            faturas.add(new FaturaPainel(
+                    refCartao(c),
+                    f.total(),
+                    hoje.isBefore(RegraFatura.dataFechamento(proximo, c.getDiaFechamento(), c.getDiaVencimento())),
+                    p == null ? null : new PagamentoInfo(p.getId(), p.getValor(), p.getDataPagamento(), ref(p.getConta()))));
+        }
+        return new PainelOrcamento(atual, fixasAtual, new ProximoMesPainel(proximo, despesasProximo, faturas, receitasProximo));
     }
 
     /**
