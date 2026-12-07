@@ -29,7 +29,8 @@ public record RecorrenciaResponse(
         boolean ativa,
         boolean encerrada,
         BigDecimal valorMensal,
-        String observacao) {
+        String observacao,
+        boolean fixa) {
 
     public static RecorrenciaResponse de(Recorrencia r) {
         var cat = r.getCategoria();
@@ -52,6 +53,7 @@ public record RecorrenciaResponse(
                 r.getAtiva(),
                 encerrada,
                 mensal,
-                r.getObservacao());
+                r.getObservacao(),
+                r.getFixa());
     }
 }

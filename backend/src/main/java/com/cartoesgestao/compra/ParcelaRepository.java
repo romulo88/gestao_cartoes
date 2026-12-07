@@ -22,6 +22,18 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Integer> {
             """)
     List<Parcela> daFatura(@Param("usuarioId") Integer usuarioId, @Param("competencia") LocalDate competencia);
 
+    /** Parcelas de despesas fixas numa fatura: compra marcada como fixa ou gerada por uma
+     * recorrência marcada como fixa (marcar a recorrência vale também para o que já gerou). */
+    @Query("""
+            select p from Parcela p
+              join fetch p.compra c
+              join fetch c.cartao
+             where c.usuarioId = :usuarioId and p.competencia = :competencia
+               and (c.fixa = true or c.recorrenciaId in (select r.id from Recorrencia r where r.fixa = true))
+             order by c.descricao, c.id
+            """)
+    List<Parcela> fixasDaFatura(@Param("usuarioId") Integer usuarioId, @Param("competencia") LocalDate competencia);
+
     /** Total por cartão e mês, no intervalo [inicio, fim]. chave = id do cartão. */
     @Query("""
             select new com.cartoesgestao.dashboard.dto.TotalAgrupado(c.cartao.id, p.competencia, sum(p.valor))

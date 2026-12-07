@@ -4,6 +4,8 @@ import com.cartoesgestao.cartao.Cartao;
 import com.cartoesgestao.cartao.CartaoService;
 import com.cartoesgestao.common.InvalidRequestException;
 import com.cartoesgestao.common.ResourceNotFoundException;
+import com.cartoesgestao.compra.Compra;
+import com.cartoesgestao.compra.Parcela;
 import com.cartoesgestao.compra.ParcelaRepository;
 import com.cartoesgestao.compra.RegraFatura;
 import com.cartoesgestao.compra.dto.Ref;
@@ -17,6 +19,11 @@ import com.cartoesgestao.movimento.MovimentoService;
 import com.cartoesgestao.movimento.TipoMovimento;
 import com.cartoesgestao.movimento.dto.MovimentoDtos.MovimentoResponse;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.FaturaOrcamento;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.FixaCartao;
+import com.cartoesgestao.recorrencia.Recorrencia;
+import com.cartoesgestao.recorrencia.RecorrenciaRepository;
+import com.cartoesgestao.recorrencia.RegraRecorrencia;
+import java.util.Comparator;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.OrcamentoResponse;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PagamentoInfo;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PagarFaturaRequest;
@@ -48,6 +55,7 @@ public class OrcamentoService {
     private final CartaoService cartaoService;
     private final ParcelaRepository parcelaRepository;
     private final PagamentoFaturaRepository pagamentoRepository;
+    private final RecorrenciaRepository recorrenciaRepository;
 
     public OrcamentoService(
             ContaService contaService,
@@ -55,7 +63,9 @@ public class OrcamentoService {
             MovimentoRepository movimentoRepository,
             CartaoService cartaoService,
             ParcelaRepository parcelaRepository,
-            PagamentoFaturaRepository pagamentoRepository) {
+            PagamentoFaturaRepository pagamentoRepository,
+            RecorrenciaRepository recorrenciaRepository) {
+        this.recorrenciaRepository = recorrenciaRepository;
         this.contaService = contaService;
         this.movimentoService = movimentoService;
         this.movimentoRepository = movimentoRepository;
@@ -164,8 +174,38 @@ public class OrcamentoService {
             }
         }
 
+        List<FixaCartao> fixas = fixasNoCartao(usuarioId, mes);
         return new OrcamentoResponse(mes, hoje, contas, saldoHoje, saldoPrevisto, receitas, despesas, faturas,
-                receitasPrevisto, receitasRealizado, despesasPrevisto, despesasRealizado, atrasados, proximos, inicio);
+                receitasPrevisto, receitasRealizado, despesasPrevisto, despesasRealizado, atrasados, proximos, inicio,
+                fixas, soma(fixas.stream().map(FixaCartao::valor).toList()));
+    }
+
+    /**
+     * Despesas fixas nas faturas do mês: parcelas de compras fixas (ou de recorrências fixas) e,
+     * para meses à frente, as cobranças de recorrências fixas que ainda não viraram compra.
+     */
+    private List<FixaCartao> fixasNoCartao(Integer usuarioId, YearMonth mes) {
+        List<FixaCartao> lista = new ArrayList<>();
+        for (Parcela p : parcelaRepository.fixasDaFatura(usuarioId, mes.atDay(1))) {
+            Compra c = p.getCompra();
+            lista.add(new FixaCartao(c.getId(), c.getRecorrenciaId(), c.getDescricao(), refCartao(c.getCartao()),
+                    p.getNumero(), c.getQtdParcelas(), p.getValor(), false));
+        }
+        for (Recorrencia r : recorrenciaRepository.findByUsuarioIdAndAtivaTrue(usuarioId)) {
+            if (!r.getFixa()) continue;
+            for (var p : RegraRecorrencia.previstas(
+                    r.getProximaCobranca(), r.getPeriodicidade(), r.getDiaCobranca(), r.getDataFim(),
+                    r.getCartao().getDiaFechamento(), r.getCartao().getDiaVencimento(), r.getValor(), r.getQtdParcelas(), mes, mes)) {
+                lista.add(new FixaCartao(null, r.getId(), r.getDescricao(), refCartao(r.getCartao()),
+                        p.numero(), p.qtdParcelas(), p.valor(), true));
+            }
+        }
+        lista.sort(Comparator.comparing(FixaCartao::valor).reversed());
+        return lista;
+    }
+
+    private static Ref refCartao(Cartao c) {
+        return new Ref(c.getId(), c.getNome(), c.getCor());
     }
 
     /** Faturas (com valor ou com pagamento) de todos os cartões, de {@code de} a {@code ate}. */

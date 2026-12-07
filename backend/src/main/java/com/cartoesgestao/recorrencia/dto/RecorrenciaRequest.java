@@ -12,6 +12,7 @@ import java.time.LocalDate;
  *     ela e hoje são geradas na hora (útil para cadastrar uma assinatura antiga).
  * @param qtdParcelas opcional, padrão 1 (anuidade "em 12x": valor total + 12).
  * @param ativa opcional, padrão true. Pausada não gera cobranças.
+ * @param fixa opcional, padrão false: despesa fixa, listada no Orçamento.
  */
 public record RecorrenciaRequest(
         @NotNull Integer cartaoId,
@@ -23,5 +24,6 @@ public record RecorrenciaRequest(
         @NotNull LocalDate proximaCobranca,
         LocalDate dataFim,
         Boolean ativa,
-        @Size(max = 500) String observacao) {
+        @Size(max = 500) String observacao,
+        Boolean fixa) {
 }

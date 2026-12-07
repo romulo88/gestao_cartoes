@@ -23,6 +23,7 @@ public record CompraResponse(
         YearMonth ultimaFatura,
         int parcelasRestantes,
         String observacao,
+        boolean fixa,
         Integer recorrenciaId,
         List<ParcelaResponse> parcelas) {
 
@@ -47,6 +48,7 @@ public record CompraResponse(
                 parcelas.isEmpty() ? YearMonth.from(c.getPrimeiraFatura()) : parcelas.get(parcelas.size() - 1).competencia(),
                 restantes,
                 c.getObservacao(),
+                c.getFixa(),
                 c.getRecorrenciaId(),
                 parcelas);
     }

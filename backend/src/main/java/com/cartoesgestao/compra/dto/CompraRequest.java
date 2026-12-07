@@ -9,6 +9,7 @@ import java.time.YearMonth;
  * @param primeiraFatura opcional ("2026-12"). Se vier nulo, é calculado pelo dia de
  *     fechamento do cartão; informe só para corrigir fechamento antecipado (fim de semana,
  *     feriado) ou compra lançada em fatura diferente pelo banco.
+ * @param fixa opcional, padrão false: despesa fixa, listada no Orçamento.
  */
 public record CompraRequest(
         @NotNull Integer cartaoId,
@@ -18,5 +19,6 @@ public record CompraRequest(
         @NotNull @Min(1) @Max(72) Short qtdParcelas,
         @NotNull LocalDate dataCompra,
         YearMonth primeiraFatura,
-        @Size(max = 500) String observacao) {
+        @Size(max = 500) String observacao,
+        Boolean fixa) {
 }

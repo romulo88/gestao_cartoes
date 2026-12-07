@@ -100,7 +100,8 @@ public class RecorrenciaService {
                     r.getQtdParcelas(),
                     data,
                     null,
-                    r.getObservacao()));
+                    r.getObservacao(),
+                    false)); // na gerada, "fixa" vem da recorrência (Orçamento consulta pelo recorrenciaId)
             r.setProximaCobranca(RegraRecorrencia.proxima(data, r.getPeriodicidade(), r.getDiaCobranca()));
         }
         if (!datas.isEmpty()) {
@@ -137,6 +138,7 @@ public class RecorrenciaService {
         r.setProximaCobranca(req.proximaCobranca());
         r.setDataFim(req.dataFim());
         r.setAtiva(req.ativa() == null || req.ativa());
+        r.setFixa(Boolean.TRUE.equals(req.fixa()));
         r.setObservacao(req.observacao() == null || req.observacao().isBlank() ? null : req.observacao().trim());
     }
 }

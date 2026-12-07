@@ -47,6 +47,23 @@ public final class OrcamentoDtos {
     }
 
     /**
+     * Despesa fixa paga no cartão (seguro, assinatura) que cai na fatura do mês. Só para ver:
+     * o valor já está no total da fatura e não entra de novo nas despesas nem no saldo.
+     *
+     * @param compraId nulo quando {@code previsto} (cobrança de recorrência que ainda não virou compra).
+     */
+    public record FixaCartao(
+            Integer compraId,
+            Integer recorrenciaId,
+            String descricao,
+            Ref cartao,
+            int numero,
+            int qtdParcelas,
+            BigDecimal valor,
+            boolean previsto) {
+    }
+
+    /**
      * Tela do mês.
      *
      * @param saldoPrevistoFimMes saldo no último dia do mês se tudo o que está pendente (inclusive
@@ -54,6 +71,7 @@ public final class OrcamentoDtos {
      * @param atrasados despesas e faturas vencidas sem pagamento (de qualquer mês controlado).
      * @param proximos7Dias despesas e faturas pendentes que vencem de hoje a hoje + 7.
      * @param inicioDoControle menor data de saldo inicial: antes dela nada fica "atrasado".
+     * @param fixasCartao despesas fixas nas faturas do mês (informativo, ver {@link FixaCartao}).
      */
     public record OrcamentoResponse(
             YearMonth mes,
@@ -70,6 +88,8 @@ public final class OrcamentoDtos {
             BigDecimal despesasRealizado,
             Resumo atrasados,
             Resumo proximos7Dias,
-            LocalDate inicioDoControle) {
+            LocalDate inicioDoControle,
+            List<FixaCartao> fixasCartao,
+            BigDecimal fixasCartaoTotal) {
     }
 }

@@ -130,6 +130,12 @@ Tela **Orçamento** (o mês: previsto x realizado), **Contas** (saldo + extrato 
 - **Só contas correntes**: saldo de hoje e previsto do orçamento somam só as contas do dia a
   dia (tipo Corrente e Dinheiro). Poupança e **Investimento** são reserva e ficam fora (no
   painel, em "Demais contas"); aporte e resgate são transferências.
+- **Fixas no cartão**: compra ou recorrência marcada como "Despesa fixa" (seguro, assinaturas)
+  aparece no Orçamento numa lista própria, só para ver - sem "Paguei" e sem somar de novo
+  (o valor já está na fatura). Marcar a recorrência vale também para as cobranças já
+  geradas; nos meses à frente entram as cobranças previstas. **Custo fixo do mês** = despesas
+  mensais da conta (contas fixas) + fixas no cartão; não mexe em "Despesas + faturas" nem no
+  saldo previsto.
 - **Transferência** e **ajuste de saldo** ("o banco diz X": grava a diferença) entram no
   saldo e no extrato, nunca no orçamento.
 

@@ -408,3 +408,25 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   O Romulo precisa trocar o tipo do "Itaú CDB" para Investimento na tela Contas.
 - Verificado: `mvn test` OK; API aceita INVESTIMENTO; navegador desktop e celular
   (correntes -15 + 50 = 35; demais 1.000).
+
+## v21 - despesas fixas no cartão no Orçamento (06/12, pedido do Romulo)
+
+- Contexto: o seguro do carro e algumas assinaturas são despesas fixas, mas pagas no cartão;
+  o Romulo queria vê-las no Orçamento junto das fixas da conta e somar tudo.
+- Migration `V8__despesa_fixa_no_cartao.sql`: `fixa BOOLEAN NOT NULL DEFAULT FALSE` em
+  `compras` e `recorrencias` (tudo o que existia ficou desmarcado). Campo `fixa` nos
+  Request/Response de compra e recorrência; check "Despesa fixa (mostrar no Orçamento)" no
+  form de compra (`CheckFixa` em `form-compra.tsx`) e no de recorrência; selo "Fixa" no card
+  da recorrência. Compra gerada por recorrência não tem o check: vale o da recorrência
+  (a consulta usa `recorrenciaId`, então marcar depois pega também o que já foi gerado).
+- Orçamento (`OrcamentoService.fixasNoCartao`, `ParcelaRepository.fixasDaFatura`):
+  `fixasCartao` (parcelas fixas da fatura do mês + cobranças PREVISTAS de recorrências fixas,
+  `previsto: true`) e `fixasCartaoTotal`. Tela: seção "Fixas no cartão" (acima das faturas)
+  e "Custo fixo do mês" = despesas mensais da conta (`recorrenteId != null`) + fixas no cartão.
+- **Decidido (Romulo): só para ver.** Sem "Paguei" (sai da conta quando paga a fatura) e
+  fora de "Despesas + faturas" e do saldo previsto - senão contaria o mesmo valor duas vezes.
+- Verificado: `mvn test` OK; API na conta de teste (seguro 10x fixo em jan e fev, compra
+  comum fora, streaming previsto em fev, fatura sem mudança, desmarcar some, recorrência
+  marcada depois puxa a compra já gerada); navegador desktop e celular (sem estouro).
+- Local: V8 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V8-*.sql`.
+  Produção: V8 só acrescenta colunas; backup do banco da VPS antes do deploy por precaução.

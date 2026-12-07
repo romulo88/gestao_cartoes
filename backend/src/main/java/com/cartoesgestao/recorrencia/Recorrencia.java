@@ -61,6 +61,10 @@ public class Recorrencia {
     @Column(length = 500)
     private String observacao;
 
+    /** Despesa fixa: as cobranças (geradas e previstas) aparecem no Orçamento em "Fixas no cartão". */
+    @Column(nullable = false)
+    private Boolean fixa = false;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

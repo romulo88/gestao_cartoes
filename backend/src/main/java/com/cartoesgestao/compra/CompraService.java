@@ -126,6 +126,7 @@ public class CompraService {
         c.setQtdParcelas(req.qtdParcelas());
         c.setDataCompra(req.dataCompra());
         c.setObservacao(req.observacao() == null || req.observacao().isBlank() ? null : req.observacao().trim());
+        c.setFixa(Boolean.TRUE.equals(req.fixa()));
 
         YearMonth primeira = req.primeiraFatura() != null
                 ? req.primeiraFatura()

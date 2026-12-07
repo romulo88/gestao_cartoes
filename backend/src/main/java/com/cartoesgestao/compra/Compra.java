@@ -53,6 +53,11 @@ public class Compra {
     @Column(length = 500)
     private String observacao;
 
+    /** Despesa fixa (seguro, assinatura): listada no Orçamento em "Fixas no cartão". Na compra
+     * gerada por recorrência vale o {@code fixa} da recorrência. */
+    @Column(nullable = false)
+    private Boolean fixa = false;
+
     /** Recorrência que gerou a compra (nulo = lançada à mão). Só o id: a compra não
      * depende da recorrência depois de gerada. */
     @Column(name = "recorrencia_id")
