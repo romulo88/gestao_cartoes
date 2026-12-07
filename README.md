@@ -182,6 +182,7 @@ página `frontend/src/app/ver`).
 | POST | `/api/auth/aparelho/renovar`, `/api/auth/aparelho/sair` | públicos; token de aparelho no corpo |
 | GET/DELETE | `/api/auth/aparelhos`, `DELETE /api/auth/aparelhos/{id}` | aparelhos com "Manter conectado" |
 | GET/POST/PUT/DELETE | `/api/cartoes`, `/api/categorias` | CRUD do usuário logado |
+| GET | `/api/cartoes/proximas-faturas` | gráfico do card de cada cartão: parcelas das próximas faturas (até 12 meses) + recorrentes previstos |
 | GET | `/api/categorias/sugestao?descricao=` | categoria sugerida (ver abaixo) |
 | GET | `/api/compras?cartaoId&categoriaId&busca&emAberto&pagina` | 30 por página |
 | GET | `/api/compras/previsao-fatura?cartaoId&dataCompra` | "em qual fatura cai?" |

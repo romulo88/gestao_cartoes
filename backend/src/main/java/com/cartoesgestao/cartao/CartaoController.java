@@ -2,6 +2,7 @@ package com.cartoesgestao.cartao;
 
 import com.cartoesgestao.cartao.dto.CartaoRequest;
 import com.cartoesgestao.cartao.dto.CartaoResponse;
+import com.cartoesgestao.cartao.dto.ProximasFaturas;
 import com.cartoesgestao.security.UsuarioAutenticado;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -14,14 +15,22 @@ import org.springframework.web.bind.annotation.*;
 public class CartaoController {
 
     private final CartaoService service;
+    private final ProximasFaturasService proximasFaturas;
 
-    public CartaoController(CartaoService service) {
+    public CartaoController(CartaoService service, ProximasFaturasService proximasFaturas) {
+        this.proximasFaturas = proximasFaturas;
         this.service = service;
     }
 
     @GetMapping
     public List<CartaoResponse> listar(@AuthenticationPrincipal UsuarioAutenticado u) {
         return service.listar(u.id());
+    }
+
+    /** Parcelas já lançadas nas próximas faturas de cada cartão (gráfico da tela Cartões). */
+    @GetMapping("/proximas-faturas")
+    public List<ProximasFaturas> proximasFaturas(@AuthenticationPrincipal UsuarioAutenticado u) {
+        return proximasFaturas.doUsuario(u.id());
     }
 
     @GetMapping("/{id}")

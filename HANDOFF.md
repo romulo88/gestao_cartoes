@@ -449,3 +449,17 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   Produção: só índices (tabelas pequenas, cria na hora); backup da VPS antes por precaução.
 - Ficou para depois (item 4 da revisão): dashboard com intervalo aberto até 2200 e saldos
   calculados duas vezes.
+
+## v23 - gráfico de próximas faturas no card do cartão (07/12, pedido do Romulo)
+
+- Tela Cartões: cada card ganhou "Próximas faturas" - barras na cor do cartão a partir da
+  primeira fatura não vencida DAQUELE cartão (`RegraFatura.primeiraNaoVencida`, mesma regra do
+  limite comprometido), até 12 meses, cortado no último mês com valor. Recorrentes ainda não
+  lançados listrados por cima (fora do total). Embaixo: "Já comprometido: R$ X em N faturas"
+  (+ "% do limite" se tiver limite); mouse/toque numa barra mostra o mês e o valor.
+- Backend `GET /api/cartoes/proximas-faturas` (`ProximasFaturasService`, 3 SQL para todos os
+  cartões). O comprometido conta TODAS as parcelas à frente (inclusive além dos 12 meses) e
+  bate com o "em aberto" do dashboard. Front: `ProximasFaturasCartao` em `graficos.tsx`.
+- O card é um botão (abre a edição): o clique no gráfico só escolhe a barra (stopPropagation).
+  Bug achado no teste e corrigido: com mouse, hover selecionava e o clique desmarcava.
+- Verificado: `mvn test`, tsc, lint; endpoint na conta de carga; navegador desktop e celular.
