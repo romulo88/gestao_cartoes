@@ -496,3 +496,12 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Verificado: `mvn test`, tsc, lint; API numa conta de teste (só a compra fixa volta, sem a
   comum e sem as geradas por recorrência); navegador desktop e celular (sem estouro).
 - Deploy: backend primeiro (sem o parâmetro novo o filtro é ignorado e viriam todas as compras).
+  Depois o front passou a filtrar também (`fixa` e sem recorrência), então a ordem não importa.
+
+## v26 - totais em destaque em Contas fixas (07/12, pedido do Romulo)
+
+- Cards no topo (padrão do Orçamento): Receitas por mês, Despesas por mês, Fixas no cartão e
+  **Total das fixas** = despesas + fixas no cartão (mesma conta do "Custo fixo do mês" do
+  Orçamento), com "sobra R$ X das receitas" (vermelho se negativo). Total também no cabeçalho
+  de cada lista. Só frontend.
+- Verificado: tsc, lint; navegador desktop (4 cards) e celular (empilhados, sem estouro).
