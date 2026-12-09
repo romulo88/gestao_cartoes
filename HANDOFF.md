@@ -587,3 +587,9 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   avulso, inclusive o agendado) + pendentes + faturas sem pagamento. Conferido na API: Pix de
   50 hoje e agendado de 30 → saldo hoje -50, previsto -80, "Despesas + faturas" igual.
   (Eu tinha dito ao Romulo que tirar o avulso estragaria o previsto - estava errado.)
+- **Compra fixa só parcelada (Romulo, 09/12):** o check "Despesa fixa" do form de compra só
+  aparece a partir de **2 parcelas** (à vista não se repete; assinatura/anuidade é Recorrente,
+  que tem o check próprio). Trocar para 1x desmarca ao salvar. Backend aplica a mesma regra
+  (`CompraService`: `fixa && qtdParcelas >= 2`). Compras 1x já marcadas antes perdem a marca
+  na próxima edição (sem migration). Conferido na API: 1x+fixa → false; 2x → true; 2x
+  editada para 1x → false.
