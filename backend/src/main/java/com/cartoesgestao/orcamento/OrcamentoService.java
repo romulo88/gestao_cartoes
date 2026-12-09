@@ -142,9 +142,13 @@ public class OrcamentoService {
         BigDecimal receitasPrevisto = soma(receitas.stream().map(MovimentoResponse::valor).toList());
         // Realizado = já efetivado até hoje (avulso com data futura é agendado, ainda não conta).
         BigDecimal receitasRealizado = soma(receitas.stream().filter(r -> efetivado(r, hoje)).map(MovimentoResponse::valor).toList());
-        BigDecimal despesasPrevisto = soma(despesas.stream().map(MovimentoResponse::valor).toList())
+        // "Despesas + faturas" = despesas FIXAS (contas fixas) + faturas. Débito/Pix avulso é gasto do
+        // dia a dia (fica em Lançamentos) e já está no saldo das contas; o saldo previsto parte desse
+        // saldo, então tirar o avulso daqui não muda o previsto. Decisão do Romulo (09/12).
+        List<MovimentoResponse> despesasFixas = despesas.stream().filter(d -> d.recorrenteId() != null).toList();
+        BigDecimal despesasPrevisto = soma(despesasFixas.stream().map(MovimentoResponse::valor).toList())
                 .add(soma(faturas.stream().map(f -> f.pagamento() != null ? f.pagamento().valor() : f.total()).toList()));
-        BigDecimal despesasRealizado = soma(despesas.stream().filter(d -> efetivado(d, hoje)).map(MovimentoResponse::valor).toList())
+        BigDecimal despesasRealizado = soma(despesasFixas.stream().filter(d -> efetivado(d, hoje)).map(MovimentoResponse::valor).toList())
                 .add(soma(faturas.stream().filter(f -> f.pagamento() != null).map(f -> f.pagamento().valor()).toList()));
 
         Resumo atrasados = new Resumo(0, BigDecimal.ZERO);

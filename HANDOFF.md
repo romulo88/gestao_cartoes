@@ -580,3 +580,10 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - **Ajuste (Romulo, mesmo dia):** saiu a linha "Débito/Pix do mês" do Orçamento. A seção Despesas
   lista e soma só as fixas (↻); o débito/Pix segue só em Lançamentos, mas continua dentro de
   "Despesas + faturas" e do saldo previsto (é dinheiro que saiu da conta).
+- **Ajuste 2 (Romulo, mesmo dia):** o card **"Despesas + faturas"** do Orçamento (e o "pago")
+  passou a somar só as despesas FIXAS + as faturas (`OrcamentoService`, `despesasFixas`).
+  Débito/Pix/transferência = dia a dia, aparece no saldo das contas e em Lançamentos. O **saldo
+  previsto não mudou**: ele parte do saldo das contas no fim do mês (que já desconta o
+  avulso, inclusive o agendado) + pendentes + faturas sem pagamento. Conferido na API: Pix de
+  50 hoje e agendado de 30 → saldo hoje -50, previsto -80, "Despesas + faturas" igual.
+  (Eu tinha dito ao Romulo que tirar o avulso estragaria o previsto - estava errado.)
