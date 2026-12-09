@@ -55,7 +55,7 @@ Romulo: recadastrar tudo no sistema novo, sem importar a planilha).
 
 ## Próximos passos sugeridos
 
-- Esqueci minha senha (precisa de e-mail; dá para reaproveitar o SMTP do Commander).
+- ~~Esqueci minha senha~~ (feito na v32).
 - Marcar fatura como paga e conciliar com o valor do banco.
 - Resumo por e-mail (o que a rotina noturna da planilha fazia).
 - Importar CSV/OFX da fatura do banco.
@@ -620,3 +620,28 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   faturas = "Despesas + faturas" do Orçamento; freela, salário fixo projetado em jan, Pix +
   agendado, aporte e resgate nos meses certos; dados de teste apagados); navegador desktop e
   celular (hover, sem estouro).
+
+## v32 - "Esqueci minha senha" (09/12, pedido do Romulo)
+
+- Login ganhou o link **Esqueci minha senha** → `/esqueci-senha` (informa o e-mail) → e-mail com
+  botão "Criar senha nova" → `/redefinir-senha#<token>` (senha nova + confirmação).
+- Envio pelo **SMTP do Commander** (escolha do Romulo, em vez do Resend): `notificacao/EmailService`
+  (cópia enxuta do Commander, assíncrono no pool `emailExecutor`, best-effort - sem `MAIL_HOST`
+  só avisa no log, nunca com o link). `spring-boot-starter-mail`; config `spring.mail.*`,
+  `notificacao.email-remetente` (`MAIL_FROM`) e `app.url-publica` (`APP_URL_PUBLICA`, default
+  produção). Em produção os `MAIL_*` vão no `/opt/cartoes/.env` (ver DEPLOY.md, "E-mail").
+- Regras (`auth/RedefinicaoSenhaService`, migration `V10__redefinicoes_senha.sql`): token de
+  256 bits (mesmo gerador dos links compartilhados), banco guarda só o SHA-256; vale **30 min**
+  e **uma vez**; o pedido responde sempre 204 (não revela quem tem conta); **máx. 3 links por
+  conta por hora** (os demais são ignorados em silêncio); redefinir **desconecta todos os
+  aparelhos** e invalida os outros links pendentes; faxina diária 03:40 dos pedidos com +1 dia.
+  Token depois do `#` (fora de logs/Referer) e a tela o tira da barra de endereço ao ler.
+- Bug achado no teste e corrigido: no dev (StrictMode) o efeito roda 2x - a 2ª leitura achava o
+  hash já limpo e mostrava "Link incompleto". Agora a leitura vazia não apaga o token lido.
+- Verificado: `mvn test`, tsc, lint; API numa conta de teste (cadastro → 3 pedidos geram 3
+  links de 30 min e o 4º é ignorado; e-mail inexistente 204 sem envio; e-mail inválido 400;
+  link vencido/usado/lixo 400; senha curta 400; senha nova entra; aparelhos e links pendentes
+  apagados); navegador desktop e celular (link no login, tela de pedido, redefinir com token,
+  senhas diferentes, link já usado). Conta de teste apagada. O ENVIO REAL do e-mail não foi
+  testado (local não tem SMTP) - conferir em produção depois de configurar o `.env`.
+- Local: V10 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V10-*.sql`.

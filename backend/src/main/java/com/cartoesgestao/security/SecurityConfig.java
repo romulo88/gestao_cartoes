@@ -43,6 +43,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/cadastro",
+                                // "Esqueci minha senha": pedido do link e senha nova pelo token.
+                                "/api/auth/esqueci-senha",
+                                "/api/auth/redefinir-senha",
                                 // "Manter conectado": o token de aparelho vai no corpo
                                 // (validado em AparelhoService), não há JWT ainda.
                                 "/api/auth/aparelho/renovar",

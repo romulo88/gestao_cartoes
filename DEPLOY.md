@@ -56,6 +56,16 @@ Push na `main` → GitHub Actions → build da imagem → GHCR → SSH na VPS �
 Os workflows usam o mesmo `flock /tmp/condominio-deploy.lock` do Commander: os quatro
 deploys da VPS entram numa fila única e nunca rodam `compose up` ao mesmo tempo.
 
+## E-mail (Esqueci minha senha)
+
+O backend manda e-mail pelo **mesmo SMTP do Commander**. Na VPS, em `/opt/cartoes/.env`, copiar
+os valores de `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` e `MAIL_PASSWORD` do `/opt/condominio/.env`
+(e, se quiser, `MAIL_FROM`), e garantir que o `/opt/cartoes/docker-compose.yml` repassa essas
+variáveis ao `cartoes-backend` (ver `deploy/vps/docker-compose.yml`). Depois:
+`docker compose up -d --force-recreate cartoes-backend`. Sem elas o sistema funciona, mas o
+e-mail não sai (aviso "E-mail não enviado" no log). O link aponta para
+`https://romtechsolucoes.com.br/minhasfinancas` (mudar com `APP_URL_PUBLICA`).
+
 ## Pegadinha do BACKEND_URL (a mesma do Commander)
 
 O destino do proxy `/api/*` é gravado no **build** do Next. Em produção entra como build-arg

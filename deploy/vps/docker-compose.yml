@@ -50,6 +50,12 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       PORT: "8081"
       APP_TIMEZONE: America/Sao_Paulo
+      # SMTP do Commander ("Esqueci minha senha"). Vazio = e-mail não sai (só aviso no log).
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     networks: [interna]
 
   cartoes-web:

@@ -21,6 +21,25 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  # E-mail (por enquanto só o "Esqueci minha senha"). Mesmo SMTP do Commander: em produção os
+  # MAIL_* vêm do /opt/cartoes/.env (copiados do /opt/condominio/.env). Sem MAIL_HOST o envio é
+  # pulado com um aviso no log - nunca derruba a ação (ver notificacao/EmailService).
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          # Timeout curto: SMTP inalcançável não pode prender a thread de envio para sempre.
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
 server:
   port: ${PORT:8081}
   # Devolve a mensagem das exceções no corpo de erro do /error (validação de parâmetro).
@@ -43,3 +62,12 @@ jwt:
   # frontend renova o token (POST /api/auth/renovar - ver use-renovacao-sessao.ts).
   # O frontend espelha esse valor em VALIDADE_TOKEN_MS (lib/session.ts).
   expiracao-ms: 900000
+
+notificacao:
+  # Remetente ("Minhas finanças <nao-responda@...>"); vazio = usa o MAIL_USERNAME.
+  email-remetente: ${MAIL_FROM:}
+
+app:
+  # Endereço público do frontend, para montar o link do e-mail (default = produção; para testar
+  # local, APP_URL_PUBLICA=http://localhost:3001).
+  url-publica: ${APP_URL_PUBLICA:https://romtechsolucoes.com.br/minhasfinancas}

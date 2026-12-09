@@ -181,6 +181,7 @@ página `frontend/src/app/ver`).
 | POST | `/api/auth/renovar`, `/api/auth/trocar-senha` | trocar senha desconecta os aparelhos |
 | POST | `/api/auth/aparelho/renovar`, `/api/auth/aparelho/sair` | públicos; token de aparelho no corpo |
 | GET/DELETE | `/api/auth/aparelhos`, `DELETE /api/auth/aparelhos/{id}` | aparelhos com "Manter conectado" |
+| POST | `/api/auth/esqueci-senha`, `/api/auth/redefinir-senha` | públicos; "Esqueci minha senha" (sempre 204 no pedido; link de 30 min, uso único, máx. 3 por hora) |
 | GET/POST/PUT/DELETE | `/api/cartoes`, `/api/categorias` | CRUD do usuário logado |
 | GET | `/api/cartoes/proximas-faturas` | gráfico do card de cada cartão: parcelas das próximas faturas (até 12 meses) + recorrentes previstos; `fixo` = parte de despesas fixas |
 | GET | `/api/categorias/sugestao?descricao=` | categoria sugerida (ver abaixo) |

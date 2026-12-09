@@ -3,6 +3,8 @@ package com.cartoesgestao.auth;
 import com.cartoesgestao.auth.dto.AparelhoDtos.AparelhoResponse;
 import com.cartoesgestao.auth.dto.AparelhoDtos.TokenAparelhoRequest;
 import com.cartoesgestao.auth.dto.CadastroRequest;
+import com.cartoesgestao.auth.dto.EsqueciSenhaRequest;
+import com.cartoesgestao.auth.dto.RedefinirSenhaRequest;
 import java.util.List;
 import com.cartoesgestao.auth.dto.LoginRequest;
 import com.cartoesgestao.auth.dto.SessaoResponse;
@@ -19,10 +21,26 @@ public class AuthController {
 
     private final AuthService authService;
     private final AparelhoService aparelhoService;
+    private final RedefinicaoSenhaService redefinicaoSenhaService;
 
-    public AuthController(AuthService authService, AparelhoService aparelhoService) {
+    public AuthController(AuthService authService, AparelhoService aparelhoService, RedefinicaoSenhaService redefinicaoSenhaService) {
         this.authService = authService;
         this.aparelhoService = aparelhoService;
+        this.redefinicaoSenhaService = redefinicaoSenhaService;
+    }
+
+    /** "Esqueci minha senha" (público): sempre 204, exista ou não a conta. */
+    @PostMapping("/esqueci-senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void esqueciSenha(@Valid @RequestBody EsqueciSenhaRequest req) {
+        redefinicaoSenhaService.pedir(req.email());
+    }
+
+    /** Senha nova a partir do link do e-mail (público; o token vale 30 min, uma vez). */
+    @PostMapping("/redefinir-senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void redefinirSenha(@Valid @RequestBody RedefinirSenhaRequest req) {
+        redefinicaoSenhaService.redefinir(req.token(), req.novaSenha());
     }
 
     @PostMapping("/cadastro")
