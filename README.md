@@ -170,7 +170,7 @@ página `frontend/src/app/ver`).
   criação; perdeu = revoga e cria outro. Revogar apaga a linha e corta o acesso na hora.
 - `/api/publico/painel/{info,dashboard,faturas}`: só GET, só o que o painel mostra (as
   faturas servem ao hint das categorias). Token inválido/revogado = 404. O token do link
-  não serve como JWT na API privada. Máximo de 20 links por usuário.
+  não serve como JWT na API privada. Um link só por usuário (passa para quem quiser; se vazar, revoga e cria outro).
 - Página `/ver` com `noindex` e `no-referrer`; sem menu nem links para telas logadas.
 
 ## API

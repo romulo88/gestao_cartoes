@@ -519,3 +519,18 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Verificado: `mvn test`; API na conta de carga (despesa: a 6ª nova → 400; receita: a 3ª nova →
   400; 21 no total; apagadas depois); tsc e lint. Tela NÃO vista no navegador: havia outro `next dev` (não meu)
   na 3002 nesta pasta e o Next não sobe um segundo.
+
+## v28 - 1 link compartilhado, 10 contas, 10 cartões (09/12, pedido do Romulo)
+
+- **Link compartilhado: 1 por usuário** (era 20). Decisão dele: o mesmo link vai para quantas
+  pessoas ele quiser; se alguém divulgar sem autorização, revoga (todos perdem o acesso) e
+  cria outro. `CompartilhamentoService.MAX_POR_USUARIO = 1`, 400 "Você já tem um link. Revogue
+  o atual antes de criar outro." Minha conta: o campo "Criar link" só aparece sem link
+  ativo; texto explica o fluxo; placeholder "Nome do link. Ex.: Família".
+- **Contas: até 10; cartões: até 10** por usuário, contando inativos (guardam o histórico).
+  `ContaService.MAX_POR_USUARIO`, `CartaoService.MAX_POR_USUARIO` (+ `CartaoRepository.countByUsuarioId`).
+  Telas Contas/Cartões: botão de criar desabilitado no limite, com aviso em âmbar.
+- Todos os limites só barram CRIAR: quem já tinha mais fica com eles.
+- Verificado: `mvn test`; API na conta de carga (4 contas + 6 → a 7ª nova 400; idem cartões;
+  2º link 400; tudo apagado depois); tsc e lint. Telas não vistas no navegador (o `next dev`
+  alheio na 3002 continuava no ar).

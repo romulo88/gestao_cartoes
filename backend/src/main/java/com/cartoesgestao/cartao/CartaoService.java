@@ -3,6 +3,7 @@ package com.cartoesgestao.cartao;
 import com.cartoesgestao.cartao.dto.CartaoRequest;
 import com.cartoesgestao.cartao.dto.CartaoResponse;
 import com.cartoesgestao.common.ConflictException;
+import com.cartoesgestao.common.InvalidRequestException;
 import com.cartoesgestao.common.ResourceNotFoundException;
 import com.cartoesgestao.compra.CompraRepository;
 import com.cartoesgestao.conta.ContaService;
@@ -13,6 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CartaoService {
+
+    /** Teto de cartões por usuário (ativos e inativos: os inativos guardam o histórico). Decisão
+     * do Romulo; quem já tinha mais fica com eles. */
+    static final int MAX_POR_USUARIO = 10;
 
     private final CartaoRepository cartaoRepository;
     private final CompraRepository compraRepository;
@@ -48,6 +53,9 @@ public class CartaoService {
 
     @Transactional
     public CartaoResponse criar(Integer usuarioId, CartaoRequest req) {
+        if (cartaoRepository.countByUsuarioId(usuarioId) >= MAX_POR_USUARIO) {
+            throw new InvalidRequestException("Limite de " + MAX_POR_USUARIO + " cartões. Exclua algum ou reaproveite um que não usa mais (dá para renomear).");
+        }
         if (cartaoRepository.existsByUsuarioIdAndNomeIgnoreCase(usuarioId, req.nome().trim())) {
             throw new ConflictException("Você já tem um cartão com esse nome");
         }

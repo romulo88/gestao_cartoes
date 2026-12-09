@@ -12,7 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CompartilhamentoService {
 
-    static final int MAX_POR_USUARIO = 20;
+    /** Um link só (decisão do Romulo): pode ser passado a quem ele quiser; se vazar, revoga e
+     * cria outro. Quem já tinha mais fica com eles até revogar. */
+    static final int MAX_POR_USUARIO = 1;
 
     private final CompartilhamentoRepository repository;
 
@@ -30,7 +32,7 @@ public class CompartilhamentoService {
     @Transactional
     public CriadoResponse criar(Integer usuarioId, String nome) {
         if (repository.countByUsuarioId(usuarioId) >= MAX_POR_USUARIO) {
-            throw new InvalidRequestException("Limite de " + MAX_POR_USUARIO + " links. Revogue algum antes de criar outro.");
+            throw new InvalidRequestException("Você já tem um link. Revogue o atual antes de criar outro.");
         }
         String token = TokenCompartilhamento.gerar();
         Compartilhamento c = new Compartilhamento();

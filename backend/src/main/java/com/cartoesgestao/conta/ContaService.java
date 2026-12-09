@@ -86,15 +86,23 @@ public class ContaService {
         return repository.inicioDoControle(usuarioId);
     }
 
+    /** Teto de contas por usuário (ativas e inativas: as inativas guardam o histórico). Decisão do
+     * Romulo; quem já tinha mais fica com elas. */
+    static final int MAX_POR_USUARIO = 10;
+
     // ---------- CRUD ----------
 
     /** A primeira conta já nasce padrão. */
     @Transactional
     public ContaResponse criar(Integer usuarioId, ContaRequest req) {
+        long existentes = repository.countByUsuarioId(usuarioId);
+        if (existentes >= MAX_POR_USUARIO) {
+            throw new InvalidRequestException("Limite de " + MAX_POR_USUARIO + " contas. Exclua alguma ou reaproveite uma que não usa mais (dá para renomear).");
+        }
         if (repository.existsByUsuarioIdAndNomeIgnoreCase(usuarioId, req.nome().trim())) {
             throw new ConflictException("Você já tem uma conta com esse nome");
         }
-        boolean primeira = repository.countByUsuarioId(usuarioId) == 0;
+        boolean primeira = existentes == 0;
         boolean padrao = primeira || Boolean.TRUE.equals(req.padrao());
         // Antes de carregar/criar a entidade: o update em massa limpa o contexto.
         if (padrao) repository.limparPadrao(usuarioId);
