@@ -593,3 +593,8 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   (`CompraService`: `fixa && qtdParcelas >= 2`). Compras 1x já marcadas antes perdem a marca
   na próxima edição (sem migration). Conferido na API: 1x+fixa → false; 2x → true; 2x
   editada para 1x → false.
+- **Cartões: "Ainda devo nos cartões: R$ X" (Romulo, 09/12):** linha discreta à esquerda do
+  contador "N de 10", soma do `comprometido` de `/api/cartoes/proximas-faturas` (todas as
+  parcelas a partir da primeira fatura não vencida de cada cartão). Só frontend. Fatura paga
+  ANTES de vencer continua somando até a data de vencimento (a regra é de calendário).
+  Conferido com tsc/lint; tela não vista no navegador.
