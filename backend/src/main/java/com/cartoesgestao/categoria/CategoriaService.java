@@ -35,10 +35,15 @@ public class CategoriaService {
             new String[] {"Rendimentos", "#eda100"},
             new String[] {"Outros", "#94a3b8"});
 
-    /** Teto por usuário (despesa + receita juntas). Decisão do Romulo: poucas categorias, para
-     * ninguém ficar granular demais e desistir de classificar. Vale só para criar: quem já
-     * tinha mais continua com elas. */
-    static final int MAX_POR_USUARIO = 20;
+    /** Teto por usuário e tipo (padrão + 5 de despesa, padrão + 2 de receita: 21 no total).
+     * Decisão do Romulo: poucas categorias, para ninguém ficar granular demais e desistir de
+     * classificar. Vale só para criar: quem já tinha mais continua com elas. */
+    static final int MAX_DESPESA = 15;
+    static final int MAX_RECEITA = 6;
+
+    static int maximo(TipoCategoria tipo) {
+        return tipo == TipoCategoria.RECEITA ? MAX_RECEITA : MAX_DESPESA;
+    }
 
     /** Quantas compras recentes a sugestão olha - de sobra para aprender o padrão. */
     private static final int HISTORICO_SUGESTAO = 1000;
@@ -114,9 +119,10 @@ public class CategoriaService {
     @Transactional
     public CategoriaResponse criar(Integer usuarioId, CategoriaRequest req) {
         TipoCategoria tipo = req.tipo() == null ? TipoCategoria.DESPESA : req.tipo();
-        if (repository.countByUsuarioId(usuarioId) >= MAX_POR_USUARIO) {
-            throw new InvalidRequestException(
-                    "Limite de " + MAX_POR_USUARIO + " categorias. Exclua ou reaproveite alguma antes de criar outra.");
+        if (repository.countByUsuarioIdAndTipo(usuarioId, tipo) >= maximo(tipo)) {
+            throw new InvalidRequestException("Limite de " + maximo(tipo) + " categorias de "
+                    + (tipo == TipoCategoria.RECEITA ? "receita" : "despesa")
+                    + ". Exclua ou reaproveite alguma antes de criar outra.");
         }
         if (repository.existsByUsuarioIdAndTipoAndNomeIgnoreCase(usuarioId, tipo, req.nome().trim())) {
             throw new ConflictException("Você já tem uma categoria com esse nome");

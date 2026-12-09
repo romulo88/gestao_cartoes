@@ -506,15 +506,16 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   de cada lista. Só frontend.
 - Verificado: tsc, lint; navegador desktop (4 cards) e celular (empilhados, sem estouro).
 
-## v27 - limite de 20 categorias por usuário (09/12, pedido do Romulo)
+## v27 - limite de categorias por usuário (09/12, pedido do Romulo)
 
 - Motivo dele: evitar que o usuário fique granular demais e perca o interesse em classificar.
-- `CategoriaService.MAX_POR_USUARIO = 20`, despesa + receita JUNTAS (a conta nova já nasce com
-  14: 10 de despesa e 4 de receita, então sobram 6). Só barra a CRIAÇÃO (400 "Limite de 20
-  categorias. Exclua ou reaproveite alguma antes de criar outra."); quem já tinha mais fica com
-  elas. Vale também para o "+ Nova categoria…" do lançamento (mostra o erro do backend).
-- Tela Categorias: "N de 20 categorias"; no limite, aviso em âmbar, botão "+ Nova categoria"
-  desabilitado e os "+ Nova" das seções somem.
-- Verificado: `mvn test`; API na conta de carga (14 + 6 criadas, a 7ª → 400 com a mensagem;
-  apagadas depois); tsc e lint. Tela NÃO vista no navegador: havia outro `next dev` (não meu)
+- **Revisto no mesmo dia (Romulo): limite POR TIPO** - 15 de despesa e 6 de receita (padrão + 5
+  e padrão + 2; 21 no total). `CategoriaService.MAX_DESPESA` / `MAX_RECEITA`. Só barra a
+  CRIAÇÃO (400 "Limite de 15 categorias de despesa. Exclua ou reaproveite alguma antes de criar
+  outra."); quem já tinha mais fica com elas. Vale também para o "+ Nova categoria…" do lançamento (mostra o erro do backend).
+- Tela Categorias: "N de 15" / "N de 6" no título de cada seção; no limite, aviso em âmbar e o
+  "+ Nova" da seção some; o botão do topo abre como receita se despesa estiver cheia e só
+  desabilita com as duas cheias.
+- Verificado: `mvn test`; API na conta de carga (despesa: a 6ª nova → 400; receita: a 3ª nova →
+  400; 21 no total; apagadas depois); tsc e lint. Tela NÃO vista no navegador: havia outro `next dev` (não meu)
   na 3002 nesta pasta e o Next não sobe um segundo.

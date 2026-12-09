@@ -8,7 +8,7 @@ public interface CategoriaRepository extends JpaRepository<Categoria, Integer> {
 
     List<Categoria> findByUsuarioIdOrderByNomeAsc(Integer usuarioId);
 
-    long countByUsuarioId(Integer usuarioId);
+    long countByUsuarioIdAndTipo(Integer usuarioId, TipoCategoria tipo);
 
     List<Categoria> findByUsuarioIdAndTipoOrderByNomeAsc(Integer usuarioId, TipoCategoria tipo);
 
