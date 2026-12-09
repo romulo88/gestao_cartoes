@@ -186,6 +186,7 @@ página `frontend/src/app/ver`).
 | GET | `/api/categorias/sugestao?descricao=` | categoria sugerida (ver abaixo) |
 | GET | `/api/compras?cartaoId&categoriaId&busca&emAberto&fixas&de&ate&pagina` | 30 por página; `de`/`ate` = data da COMPRA (yyyy-mm-dd, inclusive) |
 | GET | `/api/lancamentos?tipo&cartaoId&categoriaId&busca&emAberto&de&ate&pagina` | tela Lançamentos: compras (CARTAO) + despesas avulsas (DEBITO) + transferências (TRANSFERENCIA), mais recentes primeiro, 30 por página. Cartão/`emAberto` → só compras; categoria → sem transferências |
+| GET | `/api/dashboard/receitas-despesas` | painel, gráfico "Receitas x Despesas": por mês (desde o início do controle, até 5 atrás e 3 à frente) receitas, fixas, faturas, débito/Pix e guardado, cada um `{realizado, previsto}`; só contas do dia a dia |
 | GET | `/api/compras/previsao-fatura?cartaoId&dataCompra` | "em qual fatura cai?" |
 | POST/PUT/DELETE | `/api/compras` | gera/regera as parcelas |
 | GET/POST/PUT/DELETE | `/api/recorrencias` | assinaturas/anuidades; POST/PUT já geram as cobranças vencidas |

@@ -598,3 +598,25 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   parcelas a partir da primeira fatura não vencida de cada cartão). Só frontend. Fatura paga
   ANTES de vencer continua somando até a data de vencimento (a regra é de calendário).
   Conferido com tsc/lint; tela não vista no navegador.
+
+## v31 - gráfico "Receitas x Despesas" no painel (09/12, pedido do Romulo)
+
+- Card novo no painel, abaixo de "Faturas mês a mês" (fora do link compartilhado). Por mês:
+  barra verde de **receitas**; barra empilhada de **despesas** = fixas (cinza) + faturas
+  (âmbar) + débito/Pix (vermelho); barra azul de **guardado** (só aparece se houver). Liso =
+  já aconteceu; listrado = previsto. Embaixo de cada mês: **sobra** (receitas - despesas) e,
+  na 2ª linha, **depois de guardar** (sobra - guardado). Hover/toque mostra o detalhe.
+- Decisões do Romulo: débito/Pix ENTRA nas despesas (cor própria) - aqui é "para onde o
+  dinheiro foi", diferente do Orçamento (compromissos); transferência entre correntes não
+  entra; corrente → poupança/investimento = **guardado** (não é gasto), resgate desconta.
+- Backend `GET /api/dashboard/receitas-despesas` (`dashboard/ReceitasDespesasService`): meses
+  de max(hoje-5, início do controle) a hoje+3; só contas do dia a dia (sem conta = dia a dia),
+  igual ao saldo do Orçamento. Realizado pela data do pagamento (≤ hoje); previsto = agendados,
+  pendentes (do mês atual em diante, pelo vencimento), contas fixas dos meses ainda não gerados
+  (`RegraOrcamento.mesesAGerar`), faturas sem pagamento no mês do vencimento (as vencidas antes
+  do início do controle ficam fora). Faturas pagas entram pela data do pagamento. Recorrentes
+  de CARTÃO ainda não lançados não entram nas faturas previstas (só parcelas já lançadas).
+- Verificado: `mvn test`, tsc, lint; API na conta de carga (dez = 5.500 fixas + 4.855,65
+  faturas = "Despesas + faturas" do Orçamento; freela, salário fixo projetado em jan, Pix +
+  agendado, aporte e resgate nos meses certos; dados de teste apagados); navegador desktop e
+  celular (hover, sem estouro).
