@@ -577,3 +577,6 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   112 igual a `/api/compras`, invertido 400, sem token 401; dados de teste apagados); navegador
   desktop e celular (lista misturada, form do débito, linha de resumo no Orçamento levando a
   Lançamentos já filtrado).
+- **Ajuste (Romulo, mesmo dia):** saiu a linha "Débito/Pix do mês" do Orçamento. A seção Despesas
+  lista e soma só as fixas (↻); o débito/Pix segue só em Lançamentos, mas continua dentro de
+  "Despesas + faturas" e do saldo previsto (é dinheiro que saiu da conta).
