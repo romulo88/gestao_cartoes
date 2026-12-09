@@ -31,6 +31,14 @@ final class CompraSpecs {
         return (root, q, cb) -> cb.like(cb.lower(root.<String>get("descricao")), padrao);
     }
 
+    static Specification<Compra> compradaDesde(LocalDate de) {
+        return (root, q, cb) -> cb.greaterThanOrEqualTo(root.<LocalDate>get("dataCompra"), de);
+    }
+
+    static Specification<Compra> compradaAte(LocalDate ate) {
+        return (root, q, cb) -> cb.lessThanOrEqualTo(root.<LocalDate>get("dataCompra"), ate);
+    }
+
     /** Compras marcadas como despesa fixa e lançadas à mão (as geradas por recorrência seguem a recorrência). */
     static Specification<Compra> fixasAvulsas() {
         return (root, q, cb) -> cb.and(cb.isTrue(root.get("fixa")), cb.isNull(root.get("recorrenciaId")));

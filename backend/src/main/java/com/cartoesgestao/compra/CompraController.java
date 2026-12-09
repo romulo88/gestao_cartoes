@@ -30,8 +30,10 @@ public class CompraController {
             @RequestParam(required = false) String busca,
             @RequestParam(defaultValue = "false") boolean emAberto,
             @RequestParam(defaultValue = "false") boolean fixas,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate,
             @RequestParam(defaultValue = "0") int pagina) {
-        return service.listar(u.id(), cartaoId, categoriaId, busca, emAberto, fixas, pagina);
+        return service.listar(u.id(), cartaoId, categoriaId, busca, emAberto, fixas, de, ate, pagina);
     }
 
     /** Em qual fatura cai uma compra nesse cartão nessa data. */

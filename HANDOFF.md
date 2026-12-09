@@ -534,3 +534,18 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Verificado: `mvn test`; API na conta de carga (4 contas + 6 → a 7ª nova 400; idem cartões;
   2º link 400; tudo apagado depois); tsc e lint. Telas não vistas no navegador (o `next dev`
   alheio na 3002 continuava no ar).
+
+## v29 - filtro de datas em Lançamentos (09/12, pedido do Romulo)
+
+- Lançamentos: campos **De / até** pela DATA DA COMPRA (um lado só também vale) + atalhos "Este
+  mês", "Mês passado", "Últimos 30 dias" e "Limpar datas". Combina com busca, cartão, categoria
+  e "só com parcelas a vencer". A fatura de cada compra continua na linha (compra de 28/11
+  depois do fechamento aparece em novembro, com "fatura dez/26"); para ver por fatura, tela Faturas.
+- Backend: `GET /api/compras?de=&ate=` (`CompraSpecs.compradaDesde/compradaAte`); `ate` antes de
+  `de` → 400 "A data final é anterior à inicial". Sem migration.
+- Contas/Cartões: contador "N de 10" sempre visível (Cartões alinhado à direita, como Contas).
+  Painel: "Já comprometido a partir de <mês seguinte>" (era "depois deste mês").
+- Verificado: `mvn test`, tsc, lint; API na conta de carga (nov/26 = 38; de 01/12 = 12 + até
+  30/11 = 132 = 144 sem filtro; invertido 400); navegador desktop e celular ("Mês passado" →
+  01/11 a 30/11, 38 compras; sem estouro). Para ver a tela com o `next dev` alheio na 3002,
+  rodei uma cópia da pasta no scratchpad com `--webpack` (o Turbopack recusa node_modules por junction).

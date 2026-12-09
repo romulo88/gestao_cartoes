@@ -41,12 +41,18 @@ public class CompraService {
     @Transactional(readOnly = true)
     public PaginaResponse<CompraResponse> listar(
             Integer usuarioId, Integer cartaoId, Integer categoriaId, String busca, boolean somenteEmAberto, boolean somenteFixas,
-            int pagina) {
+            LocalDate de, LocalDate ate, int pagina) {
+        if (de != null && ate != null && ate.isBefore(de)) {
+            throw new InvalidRequestException("A data final é anterior à inicial");
+        }
         Specification<Compra> spec = CompraSpecs.doUsuario(usuarioId);
         if (somenteFixas) spec = spec.and(CompraSpecs.fixasAvulsas());
         if (cartaoId != null) spec = spec.and(CompraSpecs.doCartao(cartaoId));
         if (categoriaId != null) spec = spec.and(CompraSpecs.daCategoria(categoriaId));
         if (busca != null && !busca.isBlank()) spec = spec.and(CompraSpecs.descricaoContem(busca));
+        // Pela data da COMPRA (não pela fatura): a tela Faturas já filtra por fatura.
+        if (de != null) spec = spec.and(CompraSpecs.compradaDesde(de));
+        if (ate != null) spec = spec.and(CompraSpecs.compradaAte(ate));
         LocalDate hoje = LocalDate.now();
         if (somenteEmAberto) {
             // Cada cartão tem o seu "daqui em diante" (fecham em dias diferentes).
