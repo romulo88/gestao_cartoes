@@ -185,6 +185,7 @@ página `frontend/src/app/ver`).
 | GET | `/api/cartoes/proximas-faturas` | gráfico do card de cada cartão: parcelas das próximas faturas (até 12 meses) + recorrentes previstos; `fixo` = parte de despesas fixas |
 | GET | `/api/categorias/sugestao?descricao=` | categoria sugerida (ver abaixo) |
 | GET | `/api/compras?cartaoId&categoriaId&busca&emAberto&fixas&de&ate&pagina` | 30 por página; `de`/`ate` = data da COMPRA (yyyy-mm-dd, inclusive) |
+| GET | `/api/lancamentos?tipo&cartaoId&categoriaId&busca&emAberto&de&ate&pagina` | tela Lançamentos: compras (CARTAO) + despesas avulsas (DEBITO) + transferências (TRANSFERENCIA), mais recentes primeiro, 30 por página. Cartão/`emAberto` → só compras; categoria → sem transferências |
 | GET | `/api/compras/previsao-fatura?cartaoId&dataCompra` | "em qual fatura cai?" |
 | POST/PUT/DELETE | `/api/compras` | gera/regera as parcelas |
 | GET/POST/PUT/DELETE | `/api/recorrencias` | assinaturas/anuidades; POST/PUT já geram as cobranças vencidas |

@@ -549,3 +549,31 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   30/11 = 132 = 144 sem filtro; invertido 400); navegador desktop e celular ("Mês passado" →
   01/11 a 30/11, 38 compras; sem estouro). Para ver a tela com o `next dev` alheio na 3002,
   rodei uma cópia da pasta no scratchpad com `--webpack` (o Turbopack recusa node_modules por junction).
+
+## v30 - Lançamentos com débito/Pix e transferências; Orçamento só com fixas (09/12, pedido do Romulo)
+
+- Pedido dele: o Orçamento é para ver os FIXOS e o que entra; o gasto variável (débito/Pix)
+  fica em Lançamentos.
+- **Lançamentos** junta, por data: compras no cartão (**bolinha** na cor do cartão), despesas
+  avulsas no débito/Pix (**quadradinho vermelho**, "Débito/Pix · conta", "◷ agendado" se
+  futura) e transferências (**quadradinho verde**, "Itaú → CDB"). Legenda acima da lista.
+  Select "Tudo / Todos os cartões / cada cartão / Débito/Pix / Transferências"; categoria tira
+  as transferências; "só com parcelas a vencer" e escolher um cartão deixam só compras. Clicar
+  num débito abre o form de despesa (editar/excluir); numa transferência, pergunta se exclui.
+  Aceita `?tipo=debito&de=&ate=` na URL.
+- Backend `GET /api/lancamentos` (`lancamento/LancamentoService`): três consultas filtradas no
+  banco (`CompraService.especificacao` extraído de `listar`, `MovimentoRepository.despesasAvulsas`,
+  `TransferenciaRepository.paraLista`; sem filtro = datas 1900..9999 e busca "%", para não mandar
+  parâmetro nulo ao Postgres), junção/ordem/página em memória, resposta montada só para a página.
+  Débito/Pix = movimento DESPESA sem `recorrenteId` (receitas avulsas continuam no Orçamento).
+- **Orçamento**: a lista de Despesas mostra só as fixas (↻) + uma linha "Débito/Pix do mês (N) ·
+  ver em Lançamentos → R$ X" (link com o mês). Totais, "Despesas + faturas" e saldo previsto NÃO
+  mudaram (o débito saiu da conta). Receitas (inclusive extras) e faturas com "Pagar" ficam.
+- Contexto (Romulo, 09/12): as despesas "Cartão X - Fatura 12/26" de dezembro foram o acerto do
+  saldo inicial (faturas fechadas antes de ele começar a lançar; o sistema não tem fatura de
+  dez/26), estão certas. De janeiro em diante as faturas são pagas pelo "Pagar".
+- Verificado: `mvn test`, tsc, lint; API na conta de carga (144 compras + 2 débitos + 31
+  transferências = 177; tipo, categoria com débito, busca em nome de conta, dez/26, emAberto =
+  112 igual a `/api/compras`, invertido 400, sem token 401; dados de teste apagados); navegador
+  desktop e celular (lista misturada, form do débito, linha de resumo no Orçamento levando a
+  Lançamentos já filtrado).

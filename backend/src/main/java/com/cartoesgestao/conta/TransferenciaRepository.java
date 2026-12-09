@@ -18,6 +18,17 @@ public interface TransferenciaRepository extends JpaRepository<Transferencia, In
             """)
     List<Transferencia> doUsuario(@Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
 
+    /** Lista de Lançamentos: busca na descrição e nos nomes das contas (sem filtro = "%"). */
+    @Query("""
+            select t from Transferencia t join fetch t.origem o join fetch t.destino d
+             where t.usuarioId = :usuarioId and t.data between :de and :ate
+               and (lower(coalesce(t.descricao, 'transferência')) like :busca
+                    or lower(o.nome) like :busca or lower(d.nome) like :busca)
+            """)
+    List<Transferencia> paraLista(
+            @Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate,
+            @Param("busca") String busca);
+
     @Query("""
             select t from Transferencia t join fetch t.origem join fetch t.destino
              where (t.origem.id = :contaId or t.destino.id = :contaId) and t.data between :de and :ate

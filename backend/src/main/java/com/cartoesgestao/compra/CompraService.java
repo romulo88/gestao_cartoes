@@ -42,6 +42,18 @@ public class CompraService {
     public PaginaResponse<CompraResponse> listar(
             Integer usuarioId, Integer cartaoId, Integer categoriaId, String busca, boolean somenteEmAberto, boolean somenteFixas,
             LocalDate de, LocalDate ate, int pagina) {
+        LocalDate hoje = LocalDate.now();
+        Specification<Compra> spec = especificacao(usuarioId, cartaoId, categoriaId, busca, somenteEmAberto, somenteFixas, de, ate, hoje);
+        Page<Compra> page = repository.findAll(spec, PageRequest.of(Math.max(pagina, 0), TAMANHO_PAGINA,
+                Sort.by(Sort.Order.desc("dataCompra"), Sort.Order.desc("id"))));
+        List<CompraResponse> itens = page.getContent().stream().map(c -> CompraResponse.de(c, hoje)).toList();
+        return new PaginaResponse<>(itens, page.getNumber(), page.getTotalPages(), page.getTotalElements());
+    }
+
+    /** Filtros da lista de compras (também usados pela lista unificada de Lançamentos). */
+    public Specification<Compra> especificacao(
+            Integer usuarioId, Integer cartaoId, Integer categoriaId, String busca, boolean somenteEmAberto, boolean somenteFixas,
+            LocalDate de, LocalDate ate, LocalDate hoje) {
         if (de != null && ate != null && ate.isBefore(de)) {
             throw new InvalidRequestException("A data final é anterior à inicial");
         }
@@ -53,7 +65,6 @@ public class CompraService {
         // Pela data da COMPRA (não pela fatura): a tela Faturas já filtra por fatura.
         if (de != null) spec = spec.and(CompraSpecs.compradaDesde(de));
         if (ate != null) spec = spec.and(CompraSpecs.compradaAte(ate));
-        LocalDate hoje = LocalDate.now();
         if (somenteEmAberto) {
             // Cada cartão tem o seu "daqui em diante" (fecham em dias diferentes).
             Map<Integer, LocalDate> desdePorCartao = new HashMap<>();
@@ -63,11 +74,7 @@ public class CompraService {
             }
             spec = spec.and(CompraSpecs.comParcelaAVencer(desdePorCartao));
         }
-
-        Page<Compra> page = repository.findAll(spec, PageRequest.of(Math.max(pagina, 0), TAMANHO_PAGINA,
-                Sort.by(Sort.Order.desc("dataCompra"), Sort.Order.desc("id"))));
-        List<CompraResponse> itens = page.getContent().stream().map(c -> CompraResponse.de(c, hoje)).toList();
-        return new PaginaResponse<>(itens, page.getNumber(), page.getTotalPages(), page.getTotalElements());
+        return spec;
     }
 
     @Transactional(readOnly = true)

@@ -40,6 +40,24 @@ public interface MovimentoRepository extends JpaRepository<Movimento, Integer> {
             """)
     List<Movimento> pagosDoUsuario(@Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
 
+    /**
+     * Débito/Pix: despesas avulsas (sem conta fixa) para a lista de Lançamentos. Sem filtro =
+     * {@code todasCategorias} true, período 1900..9999 e busca "%" (evita parâmetro nulo no Postgres).
+     */
+    @EntityGraph(attributePaths = {"categoria", "conta"})
+    @Query("""
+            select m from Movimento m
+             where m.usuarioId = :usuarioId and m.tipo = com.cartoesgestao.movimento.TipoMovimento.DESPESA
+               and m.recorrenteId is null
+               and m.vencimento between :de and :ate
+               and (:todasCategorias = true or m.categoria.id = :categoriaId)
+               and lower(m.descricao) like :busca
+            """)
+    List<Movimento> despesasAvulsas(
+            @Param("usuarioId") Integer usuarioId, @Param("de") LocalDate de, @Param("ate") LocalDate ate,
+            @Param("todasCategorias") boolean todasCategorias, @Param("categoriaId") Integer categoriaId,
+            @Param("busca") String busca);
+
     /** Pagos/recebidos numa conta no período (extrato). */
     @EntityGraph(attributePaths = {"categoria"})
     @Query("""
