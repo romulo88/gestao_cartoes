@@ -690,3 +690,11 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   excluir, sem estouro de largura). Contas de teste apagadas.
 - Local: V11 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V11-*.sql`.
 - Sessões antigas não têm `admin`: o Romulo precisa sair e entrar para ver o menu.
+- **Validade sempre à vista (Romulo, mesmo dia):** pílula "Acesso até dd/mm/aaaa" no topo (ao lado
+  do nome no desktop; linha embaixo do menu no celular), leva a `/renovar`. Faltando 7 dias ou
+  menos fica âmbar com "faltam N dias · Renovar". Sem prazo (conta do Romulo e antigas) não
+  aparece. O prazo fica em `cartoes:acesso` (fora da `Sessao`, que é estável) e é regravado a
+  cada resposta de sessão (login, cadastro, renovação do token, troca pelo aparelho, "Já
+  paguei") - o "+1 ano" do admin aparece em até ~3 min de uso. Sessão de antes disso busca uma
+  vez ao abrir. Só frontend. Verificado: tsc, lint; navegador desktop e celular (conta de teste
+  com 3 dias, âmbar, sem estouro de largura); conta de teste apagada.
