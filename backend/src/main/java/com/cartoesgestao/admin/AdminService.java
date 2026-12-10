@@ -2,6 +2,7 @@ package com.cartoesgestao.admin;
 
 import com.cartoesgestao.assinatura.AssinaturaController;
 import com.cartoesgestao.auth.AparelhoService;
+import com.cartoesgestao.auth.ConfirmacaoEmailService;
 import com.cartoesgestao.common.ForbiddenException;
 import com.cartoesgestao.common.InvalidRequestException;
 import com.cartoesgestao.common.ResourceNotFoundException;
@@ -25,7 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AdminService {
 
-    public enum Situacao { ATIVO, VENCIDO, BLOQUEADO }
+    /** NAO_CONFIRMADO = cadastrou e ainda não abriu o link do e-mail (não entra). */
+    public enum Situacao { ATIVO, VENCIDO, BLOQUEADO, NAO_CONFIRMADO }
 
     public record UsuarioAdminResponse(
             Integer id,
@@ -36,6 +38,7 @@ public class AdminService {
             LocalDateTime ultimoLogin,
             boolean admin,
             Situacao situacao,
+            LocalDateTime emailConfirmadoEm,
             LocalDateTime bloqueadoEm,
             LocalDate acessoAte,
             Long diasRestantes,
@@ -46,9 +49,15 @@ public class AdminService {
 
     private final UsuarioRepository usuarioRepository;
     private final AparelhoService aparelhoService;
+    private final ConfirmacaoEmailService confirmacaoEmailService;
     private final EntityManager em;
 
-    public AdminService(UsuarioRepository usuarioRepository, AparelhoService aparelhoService, EntityManager em) {
+    public AdminService(
+            UsuarioRepository usuarioRepository,
+            AparelhoService aparelhoService,
+            ConfirmacaoEmailService confirmacaoEmailService,
+            EntityManager em) {
+        this.confirmacaoEmailService = confirmacaoEmailService;
         this.usuarioRepository = usuarioRepository;
         this.aparelhoService = aparelhoService;
         this.em = em;
@@ -77,7 +86,10 @@ public class AdminService {
                         u.getCreatedAt(),
                         u.getUltimoLogin(),
                         u.isAdmin(),
-                        u.isBloqueado() ? Situacao.BLOQUEADO : u.acessoVencido(hoje) ? Situacao.VENCIDO : Situacao.ATIVO,
+                        u.isBloqueado() ? Situacao.BLOQUEADO
+                                : !u.isEmailConfirmado() ? Situacao.NAO_CONFIRMADO
+                                : u.acessoVencido(hoje) ? Situacao.VENCIDO : Situacao.ATIVO,
+                        u.getEmailConfirmadoEm(),
                         u.getBloqueadoEm(),
                         u.getAcessoAte(),
                         RegraAcesso.diasRestantes(u.getAcessoAte(), hoje),
@@ -85,6 +97,18 @@ public class AdminService {
                         compras.getOrDefault(u.getId(), 0L) + movimentos.getOrDefault(u.getId(), 0L),
                         aparelhos.getOrDefault(u.getId(), 0L)))
                 .toList();
+    }
+
+    /** A pessoa não recebeu o e-mail (spam, caixa cheia) e confirmou por outro meio: libera à mão. */
+    @Transactional
+    public void confirmarEmail(Integer id) {
+        confirmacaoEmailService.marcarConfirmado(buscar(id));
+    }
+
+    /** Manda o link de novo (respeita o limite de 3 por hora). */
+    @Transactional
+    public void reenviarConfirmacao(Integer id) {
+        confirmacaoEmailService.enviar(buscar(id));
     }
 
     /** Data escolhida à mão (null = sem prazo). Pode ser no passado: vence na hora. */

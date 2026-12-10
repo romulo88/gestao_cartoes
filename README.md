@@ -182,9 +182,10 @@ página `frontend/src/app/ver`).
 | POST | `/api/auth/aparelho/renovar`, `/api/auth/aparelho/sair` | públicos; token de aparelho no corpo |
 | GET/DELETE | `/api/auth/aparelhos`, `DELETE /api/auth/aparelhos/{id}` | aparelhos com "Manter conectado" |
 | POST | `/api/auth/esqueci-senha`, `/api/auth/redefinir-senha` | públicos; "Esqueci minha senha" (sempre 204 no pedido; link de 30 min, uso único, máx. 3 por hora) |
+| POST | `/api/auth/confirmar-email`, `/api/auth/reenviar-confirmacao` | públicos; o cadastro não loga, manda link (24 h, uso único, máx. 3 por hora); login sem confirmar = 403 `Email Not Confirmed` |
 | GET | `/api/assinatura` | plano anual: prazo, preço, Pix copia e cola + QR (txid = código MF00012) e WhatsApp; liberado com acesso vencido |
 | GET | `/api/admin/usuarios` | só admin (`usuarios.admin`, conferido no banco; 403 para os demais): contas com situação, prazo e contagens - nada financeiro |
-| PUT / POST | `/api/admin/usuarios/{id}/acesso`, `/mais-um-ano`, `/bloquear`, `/desbloquear`, `/excluir` | só admin; excluir pede `{"email"}` da conta; não age na própria conta nem em admin |
+| PUT / POST | `/api/admin/usuarios/{id}/acesso`, `/mais-um-ano`, `/confirmar-email`, `/reenviar-confirmacao`, `/bloquear`, `/desbloquear`, `/excluir` | só admin; excluir pede `{"email"}` da conta; não age na própria conta nem em admin |
 | GET/POST/PUT/DELETE | `/api/cartoes`, `/api/categorias` | CRUD do usuário logado |
 | GET | `/api/cartoes/proximas-faturas` | gráfico do card de cada cartão: parcelas das próximas faturas (até 12 meses) + recorrentes previstos; `fixo` = parte de despesas fixas |
 | GET | `/api/categorias/sugestao?descricao=` | categoria sugerida (ver abaixo) |

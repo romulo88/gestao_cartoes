@@ -698,3 +698,32 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   paguei") - o "+1 ano" do admin aparece em até ~3 min de uso. Sessão de antes disso busca uma
   vez ao abrir. Só frontend. Verificado: tsc, lint; navegador desktop e celular (conta de teste
   com 3 dias, âmbar, sem estouro de largura); conta de teste apagada.
+
+## v34 - confirmação de e-mail no cadastro (10/12, pedido do Romulo)
+
+- Decisão dele: **só entra depois de confirmar** (opção recomendada; a outra era entrar com aviso).
+- Migration `V12__confirmacao_email.sql`: `usuarios.email_confirmado_em` (todas as contas que já
+  existiam ficaram confirmadas = `created_at`) e tabela `confirmacoes_email` (mesmo desenho do
+  "Esqueci minha senha": só o SHA-256 do token; vale **24 h**, uma vez; máx. **3 e-mails por
+  hora** por conta; faxina 03:45 dos links com +2 dias).
+- **Cadastro não loga mais**: responde `{email}` e manda o link `/confirmar-email#<token>`. A tela
+  mostra "Conta criada! Falta confirmar o e-mail" com **Reenviar o link**. Abrir o link confirma
+  e já entra (vai para Cartões). Os **15 dias grátis contam da confirmação**.
+- Login com e-mail não confirmado (senha certa): 403 com `error = "Email Not Confirmed"`
+  (`EmailNaoConfirmadoException`); o login mostra o mesmo aviso com "Reenviar". Senha errada
+  continua 401 (não revela a conta).
+- E-mail já cadastrado mas **nunca confirmado** pode ser cadastrado de novo (nome e senha novos,
+  link novo): senão quem digitasse o e-mail de outra pessoa travaria aquele e-mail. Confirmado
+  → 409 como antes. Redefinir a senha pelo e-mail também confirma (provou ser dono do e-mail).
+- Administração: situação **"E-mail não confirmado"** (chip e filtro) com **Reenviar link** e
+  **Confirmar e-mail** (à mão, com confirmação - para quem não recebeu o e-mail).
+- Verificado: `mvn test`, tsc, lint; API (31 verificações: cadastro sem token, login 403 com
+  código, senha errada 401, recadastro sem duplicar categorias, reenvio 204/limite/inválido 400,
+  link lixo/vencido/usado 400, confirmar entra com 15 dias, 409 depois de confirmado, admin
+  reenviar/confirmar e 403 para não admin, redefinir senha confirma, nenhuma conta antiga sem
+  confirmação); navegador desktop e celular (cadastro → aviso, login → aviso + "Enviado",
+  link → Cartões com "Acesso até", admin com o chip). Contas de teste apagadas.
+- Bug achado no teste e corrigido: a checagem tinha caído no método de confirmar, não no login.
+- Local: V12 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V12-*.sql`.
+- **Depende do SMTP**: sem e-mail funcionando ninguém novo entra (produção já tem, v32). Se um
+  cliente não receber, o admin confirma à mão.

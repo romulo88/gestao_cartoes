@@ -32,6 +32,7 @@ public class RedefinicaoSenhaService {
     private final PasswordEncoder passwordEncoder;
     private final AparelhoService aparelhoService;
     private final EmailService emailService;
+    private final ConfirmacaoEmailService confirmacaoEmailService;
     private final String urlPublica;
 
     public RedefinicaoSenhaService(
@@ -40,12 +41,14 @@ public class RedefinicaoSenhaService {
             PasswordEncoder passwordEncoder,
             AparelhoService aparelhoService,
             EmailService emailService,
+            ConfirmacaoEmailService confirmacaoEmailService,
             @Value("${app.url-publica}") String urlPublica) {
         this.usuarioRepository = usuarioRepository;
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.aparelhoService = aparelhoService;
         this.emailService = emailService;
+        this.confirmacaoEmailService = confirmacaoEmailService;
         this.urlPublica = urlPublica.replaceAll("/+$", "");
     }
 
@@ -80,6 +83,8 @@ public class RedefinicaoSenhaService {
         r.setUsadoEm(LocalDateTime.now());
         repository.saveAndFlush(r);
         repository.apagarPendentes(u.getId());
+        // Abriu um link mandado para o e-mail: o e-mail é dele (vale como confirmação).
+        confirmacaoEmailService.marcarConfirmado(u);
         aparelhoService.desconectarTodos(u.getId());
     }
 

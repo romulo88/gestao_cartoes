@@ -3,6 +3,8 @@ package com.cartoesgestao.auth;
 import com.cartoesgestao.auth.dto.AparelhoDtos.AparelhoResponse;
 import com.cartoesgestao.auth.dto.AparelhoDtos.TokenAparelhoRequest;
 import com.cartoesgestao.auth.dto.CadastroRequest;
+import com.cartoesgestao.auth.dto.CadastroResponse;
+import com.cartoesgestao.auth.dto.TokenRequest;
 import com.cartoesgestao.auth.dto.EsqueciSenhaRequest;
 import com.cartoesgestao.auth.dto.RedefinirSenhaRequest;
 import java.util.List;
@@ -22,8 +24,14 @@ public class AuthController {
     private final AuthService authService;
     private final AparelhoService aparelhoService;
     private final RedefinicaoSenhaService redefinicaoSenhaService;
+    private final ConfirmacaoEmailService confirmacaoEmailService;
 
-    public AuthController(AuthService authService, AparelhoService aparelhoService, RedefinicaoSenhaService redefinicaoSenhaService) {
+    public AuthController(
+            AuthService authService,
+            AparelhoService aparelhoService,
+            RedefinicaoSenhaService redefinicaoSenhaService,
+            ConfirmacaoEmailService confirmacaoEmailService) {
+        this.confirmacaoEmailService = confirmacaoEmailService;
         this.authService = authService;
         this.aparelhoService = aparelhoService;
         this.redefinicaoSenhaService = redefinicaoSenhaService;
@@ -43,9 +51,22 @@ public class AuthController {
         redefinicaoSenhaService.redefinir(req.token(), req.novaSenha());
     }
 
+    /** Link do e-mail de confirmação (público; vale 24 h, uma vez): confirma e já entra. */
+    @PostMapping("/confirmar-email")
+    public SessaoResponse confirmarEmail(@Valid @RequestBody TokenRequest req) {
+        return authService.confirmarEmail(req.token());
+    }
+
+    /** "Reenviar o link de confirmação" (público): sempre 204, exista ou não a conta. */
+    @PostMapping("/reenviar-confirmacao")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void reenviarConfirmacao(@Valid @RequestBody EsqueciSenhaRequest req) {
+        confirmacaoEmailService.reenviar(req.email());
+    }
+
     @PostMapping("/cadastro")
     @ResponseStatus(HttpStatus.CREATED)
-    public SessaoResponse cadastrar(@Valid @RequestBody CadastroRequest req) {
+    public CadastroResponse cadastrar(@Valid @RequestBody CadastroRequest req) {
         return authService.cadastrar(req);
     }
 

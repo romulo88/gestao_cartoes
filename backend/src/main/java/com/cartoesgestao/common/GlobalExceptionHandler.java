@@ -38,6 +38,13 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.UNAUTHORIZED.value(), "Unauthorized", ex.getMessage()));
     }
 
+    /** Login com e-mail não confirmado: 403 com {@code error} próprio (o frontend oferece reenviar). */
+    @ExceptionHandler(com.cartoesgestao.auth.EmailNaoConfirmadoException.class)
+    public ResponseEntity<ErrorResponse> handleEmailNaoConfirmado(com.cartoesgestao.auth.EmailNaoConfirmadoException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorResponse.of(HttpStatus.FORBIDDEN.value(), com.cartoesgestao.auth.EmailNaoConfirmadoException.CODIGO, ex.getMessage()));
+    }
+
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<ErrorResponse> handleForbidden(ForbiddenException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)

@@ -84,6 +84,12 @@ Pix e WhatsApp da tela de renovação têm default no `application.yml` (preço 
 da Romtech, Belo Horizonte, WhatsApp da Romtech). Para trocar sem novo deploy: `PLANO_PRECO`,
 `PIX_CHAVE`, `PIX_NOME`, `PIX_CIDADE`, `WHATSAPP_ROMTECH` no `.env` + repassar no compose.
 
+## Confirmação de e-mail (v34)
+
+A V12 marca todas as contas existentes como confirmadas; só as novas precisam abrir o link. Nada
+para configurar além do SMTP (o mesmo do "Esqueci minha senha"). Deploy: **backend primeiro** -
+o front novo espera o cadastro sem sessão. Backup do banco da VPS antes, como sempre.
+
 ## Pegadinha do BACKEND_URL (a mesma do Commander)
 
 O destino do proxy `/api/*` é gravado no **build** do Next. Em produção entra como build-arg

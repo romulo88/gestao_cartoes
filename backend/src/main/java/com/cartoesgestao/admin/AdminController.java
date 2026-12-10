@@ -46,6 +46,20 @@ public class AdminController {
         return new AcessoResponse(adminService.maisUmAno(id));
     }
 
+    @PostMapping("/{id}/confirmar-email")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void confirmarEmail(@AuthenticationPrincipal UsuarioAutenticado admin, @PathVariable Integer id) {
+        adminService.exigirAdmin(admin.id());
+        adminService.confirmarEmail(id);
+    }
+
+    @PostMapping("/{id}/reenviar-confirmacao")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void reenviarConfirmacao(@AuthenticationPrincipal UsuarioAutenticado admin, @PathVariable Integer id) {
+        adminService.exigirAdmin(admin.id());
+        adminService.reenviarConfirmacao(id);
+    }
+
     @PostMapping("/{id}/bloquear")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void bloquear(@AuthenticationPrincipal UsuarioAutenticado admin, @PathVariable Integer id) {

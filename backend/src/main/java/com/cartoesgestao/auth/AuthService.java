@@ -1,6 +1,7 @@
 package com.cartoesgestao.auth;
 
 import com.cartoesgestao.auth.dto.CadastroRequest;
+import com.cartoesgestao.auth.dto.CadastroResponse;
 import com.cartoesgestao.auth.dto.LoginRequest;
 import com.cartoesgestao.auth.dto.SessaoResponse;
 import com.cartoesgestao.auth.dto.TrocarSenhaRequest;
@@ -28,36 +29,56 @@ public class AuthService {
     private final JwtService jwtService;
     private final CategoriaService categoriaService;
     private final AparelhoService aparelhoService;
+    private final ConfirmacaoEmailService confirmacaoEmailService;
 
     public AuthService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             CategoriaService categoriaService,
-            AparelhoService aparelhoService) {
+            AparelhoService aparelhoService,
+            ConfirmacaoEmailService confirmacaoEmailService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.categoriaService = categoriaService;
         this.aparelhoService = aparelhoService;
+        this.confirmacaoEmailService = confirmacaoEmailService;
     }
 
-    /** Autocadastro aberto (é um SaaS): cria a conta já com as categorias padrão e devolve
-     * a sessão, sem precisar logar de novo. */
+    /**
+     * Autocadastro aberto (é um SaaS): cria a conta com as categorias padrão e manda o link de
+     * confirmação. NÃO loga: a conta só entra depois de confirmar o e-mail (V12). E-mail já
+     * cadastrado mas nunca confirmado: aceita de novo (nome e senha novos) e reenvia o link -
+     * senão quem digitou o e-mail de outra pessoa travaria aquele e-mail para sempre.
+     */
     @Transactional
-    public SessaoResponse cadastrar(CadastroRequest req) {
+    public CadastroResponse cadastrar(CadastroRequest req) {
         String email = req.email().trim().toLowerCase();
-        if (usuarioRepository.findByEmail(email).isPresent()) {
+        Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
+        if (usuario != null && usuario.isEmailConfirmado()) {
             throw new ConflictException("Já existe uma conta com esse e-mail");
         }
-        Usuario usuario = new Usuario();
+        boolean nova = usuario == null;
+        if (nova) {
+            usuario = new Usuario();
+            usuario.setEmail(email);
+            usuario.setAcessoAte(RegraAcesso.fimDoTeste(LocalDate.now()));
+        }
         usuario.setNome(req.nome().trim());
-        usuario.setEmail(email);
         usuario.setSenhaHash(passwordEncoder.encode(req.senha()));
-        usuario.setUltimoLogin(LocalDateTime.now());
-        usuario.setAcessoAte(RegraAcesso.fimDoTeste(LocalDate.now()));
         usuarioRepository.save(usuario);
-        categoriaService.criarPadrao(usuario.getId());
+        if (nova) categoriaService.criarPadrao(usuario.getId());
+        confirmacaoEmailService.enviar(usuario);
+        return new CadastroResponse(email);
+    }
+
+    /** Link do e-mail aberto: confirma e já entra (sem "Manter conectado"). */
+    @Transactional
+    public SessaoResponse confirmarEmail(String token) {
+        Usuario usuario = confirmacaoEmailService.confirmar(token);
+        if (usuario.isBloqueado()) throw new ForbiddenException(CONTA_BLOQUEADA);
+        usuario.setUltimoLogin(LocalDateTime.now());
         return sessao(usuario, null, null);
     }
 
@@ -71,6 +92,7 @@ public class AuthService {
         // Só depois da senha certa (senão revelaria que a conta existe). Acesso VENCIDO entra
         // normalmente: o frontend leva para a tela de renovação (acessoVencido na resposta).
         if (usuario.isBloqueado()) throw new ForbiddenException(CONTA_BLOQUEADA);
+        if (!usuario.isEmailConfirmado()) throw new EmailNaoConfirmadoException();
         usuario.setUltimoLogin(LocalDateTime.now());
         if (Boolean.TRUE.equals(req.manterConectado())) {
             AparelhoService.Conectado c = aparelhoService.conectar(usuario.getId(), userAgent);

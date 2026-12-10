@@ -46,6 +46,9 @@ public class SecurityConfig {
                                 // "Esqueci minha senha": pedido do link e senha nova pelo token.
                                 "/api/auth/esqueci-senha",
                                 "/api/auth/redefinir-senha",
+                                // Confirmação do e-mail do cadastro (link e reenvio).
+                                "/api/auth/confirmar-email",
+                                "/api/auth/reenviar-confirmacao",
                                 // "Manter conectado": o token de aparelho vai no corpo
                                 // (validado em AparelhoService), não há JWT ainda.
                                 "/api/auth/aparelho/renovar",

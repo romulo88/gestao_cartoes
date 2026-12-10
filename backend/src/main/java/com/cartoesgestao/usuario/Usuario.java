@@ -43,6 +43,10 @@ public class Usuario {
     @Column(name = "acesso_ate")
     private LocalDate acessoAte;
 
+    /** Quando abriu o link do e-mail do cadastro. null = ainda não confirmou (não entra). */
+    @Column(name = "email_confirmado_em")
+    private LocalDateTime emailConfirmadoEm;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -50,6 +54,10 @@ public class Usuario {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    public boolean isEmailConfirmado() {
+        return emailConfirmadoEm != null;
+    }
 
     public boolean isBloqueado() {
         return bloqueadoEm != null;
