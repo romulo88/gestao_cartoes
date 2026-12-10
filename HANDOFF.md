@@ -642,6 +642,9 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   links de 30 min e o 4º é ignorado; e-mail inexistente 204 sem envio; e-mail inválido 400;
   link vencido/usado/lixo 400; senha curta 400; senha nova entra; aparelhos e links pendentes
   apagados); navegador desktop e celular (link no login, tela de pedido, redefinir com token,
-  senhas diferentes, link já usado). Conta de teste apagada. O ENVIO REAL do e-mail não foi
-  testado (local não tem SMTP) - conferir em produção depois de configurar o `.env`.
+  senhas diferentes, link já usado). Conta de teste apagada.
+- **Produção (09/12): funcionando.** `MAIL_*` copiados do `/opt/condominio/.env` para o
+  `/opt/cartoes/.env` e acrescentados no `cartoes-backend` do `/opt/cartoes/docker-compose.yml`
+  (backup `docker-compose.yml.bak`); SMTP Hostinger, remetente `nao-responda@`, login `commander@`.
+  E-mail chegou na caixa de entrada (não no spam) e o Romulo redefiniu a senha pelo link.
 - Local: V10 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V10-*.sql`.
