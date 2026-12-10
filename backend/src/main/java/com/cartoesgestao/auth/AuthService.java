@@ -6,12 +6,15 @@ import com.cartoesgestao.auth.dto.SessaoResponse;
 import com.cartoesgestao.auth.dto.TrocarSenhaRequest;
 import com.cartoesgestao.categoria.CategoriaService;
 import com.cartoesgestao.common.ConflictException;
+import com.cartoesgestao.common.ForbiddenException;
 import com.cartoesgestao.common.InvalidRequestException;
 import com.cartoesgestao.common.ResourceNotFoundException;
 import com.cartoesgestao.common.UnauthorizedException;
 import com.cartoesgestao.security.JwtService;
+import com.cartoesgestao.usuario.RegraAcesso;
 import com.cartoesgestao.usuario.Usuario;
 import com.cartoesgestao.usuario.UsuarioRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -52,6 +55,7 @@ public class AuthService {
         usuario.setEmail(email);
         usuario.setSenhaHash(passwordEncoder.encode(req.senha()));
         usuario.setUltimoLogin(LocalDateTime.now());
+        usuario.setAcessoAte(RegraAcesso.fimDoTeste(LocalDate.now()));
         usuarioRepository.save(usuario);
         categoriaService.criarPadrao(usuario.getId());
         return sessao(usuario, null, null);
@@ -64,6 +68,9 @@ public class AuthService {
                 .filter(u -> passwordEncoder.matches(req.senha(), u.getSenhaHash()))
                 // Mesma mensagem para e-mail inexistente e senha errada: não revela quem tem conta.
                 .orElseThrow(() -> new UnauthorizedException("E-mail ou senha inválidos"));
+        // Só depois da senha certa (senão revelaria que a conta existe). Acesso VENCIDO entra
+        // normalmente: o frontend leva para a tela de renovação (acessoVencido na resposta).
+        if (usuario.isBloqueado()) throw new ForbiddenException(CONTA_BLOQUEADA);
         usuario.setUltimoLogin(LocalDateTime.now());
         if (Boolean.TRUE.equals(req.manterConectado())) {
             AparelhoService.Conectado c = aparelhoService.conectar(usuario.getId(), userAgent);
@@ -72,17 +79,23 @@ public class AuthService {
         return sessao(usuario, null, null);
     }
 
+    /** Também é o "Já paguei, verificar" da tela de renovação: devolve o prazo atualizado. */
     @Transactional(readOnly = true)
     public SessaoResponse renovar(Integer usuarioId) {
         return sessao(buscar(usuarioId), null, null);
     }
 
-    /** Token de acesso novo a partir do token de aparelho ("Manter conectado"). */
+    /** Token de acesso novo a partir do token de aparelho ("Manter conectado"). Conta
+     * bloqueada não chega aqui na prática (bloquear apaga os aparelhos), mas confere. */
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public SessaoResponse renovarPorAparelho(String tokenAparelho) {
         AparelhoConectado a = aparelhoService.usar(tokenAparelho);
-        return sessao(buscar(a.getUsuarioId()), null, a.getId());
+        Usuario u = buscar(a.getUsuarioId());
+        if (u.isBloqueado()) throw new UnauthorizedException(CONTA_BLOQUEADA);
+        return sessao(u, null, a.getId());
     }
+
+    public static final String CONTA_BLOQUEADA = "Sua conta está bloqueada. Fale com a Romtech para saber mais.";
 
     /** Trocar a senha desconecta todos os aparelhos com "Manter conectado" (inclusive este:
      * ele segue logado até a inatividade, depois pede a senha nova). */
@@ -102,6 +115,7 @@ public class AuthService {
     }
 
     private SessaoResponse sessao(Usuario u, String tokenAparelho, Integer aparelhoId) {
-        return new SessaoResponse(jwtService.gerarToken(u), u.getId(), u.getNome(), u.getEmail(), tokenAparelho, aparelhoId);
+        return new SessaoResponse(jwtService.gerarToken(u), u.getId(), u.getNome(), u.getEmail(), tokenAparelho, aparelhoId,
+                u.isAdmin(), u.getAcessoAte(), u.acessoVencido(LocalDate.now()));
     }
 }

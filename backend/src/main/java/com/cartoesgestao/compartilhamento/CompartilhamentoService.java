@@ -4,6 +4,9 @@ import com.cartoesgestao.common.InvalidRequestException;
 import com.cartoesgestao.common.ResourceNotFoundException;
 import com.cartoesgestao.compartilhamento.dto.CompartilhamentoDtos.CompartilhamentoResponse;
 import com.cartoesgestao.compartilhamento.dto.CompartilhamentoDtos.CriadoResponse;
+import com.cartoesgestao.usuario.RegraAcesso;
+import com.cartoesgestao.usuario.UsuarioRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -17,9 +20,11 @@ public class CompartilhamentoService {
     static final int MAX_POR_USUARIO = 1;
 
     private final CompartilhamentoRepository repository;
+    private final UsuarioRepository usuarioRepository;
 
-    public CompartilhamentoService(CompartilhamentoRepository repository) {
+    public CompartilhamentoService(CompartilhamentoRepository repository, UsuarioRepository usuarioRepository) {
         this.repository = repository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional(readOnly = true)
@@ -59,6 +64,10 @@ public class CompartilhamentoService {
     public Integer resolver(String token) {
         if (!TokenCompartilhamento.formatoValido(token)) throw linkInvalido();
         Compartilhamento c = repository.findByTokenHash(TokenCompartilhamento.hash(token)).orElseThrow(this::linkInvalido);
+        // Dono bloqueado ou com o plano vencido: o link para de funcionar junto (volta sozinho
+        // quando o acesso for liberado).
+        var dono = usuarioRepository.situacao(c.getUsuarioId()).orElseThrow(this::linkInvalido);
+        if (dono.bloqueadoEm() != null || RegraAcesso.vencido(dono.acessoAte(), LocalDate.now())) throw linkInvalido();
         LocalDateTime agora = LocalDateTime.now();
         if (c.getUltimoAcesso() == null || c.getUltimoAcesso().isBefore(agora.minusMinutes(5))) {
             c.setUltimoAcesso(agora);

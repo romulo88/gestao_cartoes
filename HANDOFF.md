@@ -648,3 +648,45 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   (backup `docker-compose.yml.bak`); SMTP Hostinger, remetente `nao-responda@`, login `commander@`.
   E-mail chegou na caixa de entrada (não no spam) e o Romulo redefiniu a senha pelo link.
 - Local: V10 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V10-*.sql`.
+
+## v33 - Administração de usuários e plano anual por Pix (09/12, pedido do Romulo)
+
+- Objetivo dele: menu de admin para ver/gerir contas e, em breve, cobrar **R$ 39,90 por 1 ano**
+  via Pix. Escolheu a liberação **manual** (sem intermediário): a pessoa paga, manda o comprovante
+  no WhatsApp da Romtech e ele clica "+1 ano". Automático (Mercado Pago/Asaas/Efí com webhook)
+  fica para quando tiver mais clientes - só preencheria a mesma data.
+- Migration `V11__administracao_e_acesso.sql`: `usuarios.admin`, `bloqueado_em`, `acesso_ate`
+  (último dia com acesso, inclusive; NULL = sem prazo - todas as contas antigas). Conta nova:
+  **15 dias grátis contando o dia** (`RegraAcesso.fimDoTeste`). Admin ligado à mão no banco
+  (DEPLOY.md, "Administração e plano anual").
+- **Bloqueio e prazo valem na hora**: o `JwtAuthenticationFilter` consulta a conta a cada
+  requisição (`UsuarioRepository.situacao`). Bloqueada/apagada → 401; login bloqueado → 403
+  "Sua conta está bloqueada" (só depois da senha certa). Vencida → login entra
+  (`acessoVencido` na sessão) e a API responde **402** em tudo, menos `/api/auth/**` e
+  `/api/assinatura`; o front (`chamar` em `api.ts`) vai para `/renovar`. Link compartilhado
+  (`/ver`) de conta vencida/bloqueada também para (404) e volta ao liberar.
+- **Tela /renovar** (`AssinaturaController`): Pix **estático** gerado pelo próprio sistema
+  (`BrCodePix`, BR Code com valor e **txid = código da conta MF00012**, CRC16 conferido contra o
+  exemplo do manual do BC em `BrCodePixTest`) + QR em SVG (zxing, `QrCodeSvg`), copiar código,
+  botão do WhatsApp com mensagem pronta (e-mail + código) e "Já paguei, verificar liberação".
+  Preço/chave/nome/cidade/WhatsApp no `application.yml` (`app.plano`, `app.pix`, `app.whatsapp`),
+  com variável de ambiente para trocar. Minha conta mostra "Plano: acesso até X · Renovar".
+- **Tela /admin** (menu só com `sessao.admin`; a API confere no banco - 403): cards (contas,
+  ativas, vencem em 7 dias, vencidas · bloqueadas, clicáveis como filtro), busca por
+  nome/e-mail/código, filtro de situação; por conta: cadastro, último acesso, nº de cartões,
+  lançamentos e aparelhos (**nada financeiro** - decisão do Romulo), "+1 ano" (soma do fim atual
+  se ainda vale, senão de hoje), "Alterar data"/"Sem prazo", Bloquear (derruba os aparelhos)/
+  Desbloquear, Excluir (digitar o e-mail da conta; apaga tudo em cascata). Não age na própria
+  conta nem em outro admin.
+- Bug achado no teste e corrigido: o redirecionamento do 402 estava no AppShell, mas o painel só
+  monta o AppShell depois de carregar os dados (as chamadas que dão 402) → tela branca. Agora
+  `chamar` navega direto. Também: `select new` do Hibernate não acha record aninhado
+  (`SituacaoAcesso` foi para arquivo próprio) - o `mvn test` não pegou (não sobe o contexto).
+- Verificado: `mvn test` (+ `BrCodePixTest`, `RegraAcessoTest`), tsc, lint; API ponta a ponta em
+  contas de teste (40 verificações: 15 dias, 403/401, lista com contagens, Pix/QR/WhatsApp,
+  402 + liberado na hora com o mesmo token, +1 ano duas vezes, bloquear/login 403/senha errada
+  401, link compartilhado, excluir com dados em cascata); navegador desktop e celular (login
+  vencido → /renovar, painel → /renovar, "Já paguei" sem liberação, admin +1 ano, modal de
+  excluir, sem estouro de largura). Contas de teste apagadas.
+- Local: V11 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V11-*.sql`.
+- Sessões antigas não têm `admin`: o Romulo precisa sair e entrar para ver o menu.

@@ -1,6 +1,7 @@
 package com.cartoesgestao.usuario;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,6 +31,18 @@ public class Usuario {
     @Column(name = "ultimo_login")
     private LocalDateTime ultimoLogin;
 
+    /** Dono do sistema: menu Administração e /api/admin/** (ligado à mão no banco). */
+    @Column(nullable = false)
+    private boolean admin;
+
+    /** Preenchido = conta bloqueada pelo admin (não entra; nada é apagado). */
+    @Column(name = "bloqueado_em")
+    private LocalDateTime bloqueadoEm;
+
+    /** Último dia com acesso, inclusive. null = sem prazo. */
+    @Column(name = "acesso_ate")
+    private LocalDate acessoAte;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -37,4 +50,13 @@ public class Usuario {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    public boolean isBloqueado() {
+        return bloqueadoEm != null;
+    }
+
+    /** Venceu: passou do último dia com acesso. */
+    public boolean acessoVencido(LocalDate hoje) {
+        return RegraAcesso.vencido(acessoAte, hoje);
+    }
 }

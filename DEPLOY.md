@@ -66,6 +66,24 @@ variáveis ao `cartoes-backend` (ver `deploy/vps/docker-compose.yml`). Depois:
 e-mail não sai (aviso "E-mail não enviado" no log). O link aponta para
 `https://romtechsolucoes.com.br/minhasfinancas` (mudar com `APP_URL_PUBLICA`).
 
+## Administração e plano anual (v33)
+
+A V11 acrescenta `admin`, `bloqueado_em` e `acesso_ate` em `usuarios`. As contas que já existem
+ficam **sem prazo**; as novas ganham 15 dias grátis. O admin é ligado **à mão, uma vez** (o e-mail
+não fica no código). Depois do deploy do backend:
+
+```bash
+cd /opt/cartoes
+docker compose exec -T cartoes-db psql -U cartoes -d cartoes_gestao \
+  -c "update usuarios set admin = true where lower(email) = lower('SEU-EMAIL-AQUI');"
+```
+
+Sair e entrar de novo no sistema para o menu **Administração** aparecer.
+
+Pix e WhatsApp da tela de renovação têm default no `application.yml` (preço 39,90, chave = CNPJ
+da Romtech, Belo Horizonte, WhatsApp da Romtech). Para trocar sem novo deploy: `PLANO_PRECO`,
+`PIX_CHAVE`, `PIX_NOME`, `PIX_CIDADE`, `WHATSAPP_ROMTECH` no `.env` + repassar no compose.
+
 ## Pegadinha do BACKEND_URL (a mesma do Commander)
 
 O destino do proxy `/api/*` é gravado no **build** do Next. Em produção entra como build-arg

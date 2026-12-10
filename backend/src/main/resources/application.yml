@@ -71,3 +71,17 @@ app:
   # Endereço público do frontend, para montar o link do e-mail (default = produção; para testar
   # local, APP_URL_PUBLICA=http://localhost:3001).
   url-publica: ${APP_URL_PUBLICA:https://romtechsolucoes.com.br/minhasfinancas}
+
+  # Plano anual pago por Pix e liberado à mão pelo admin ("+1 ano" em Administração). A tela de
+  # renovação gera o QR Code Pix ESTÁTICO com o valor (BR Code; ver assinatura/BrCodePix) e o
+  # botão do WhatsApp para mandar o comprovante. Não são segredos (chave Pix = CNPJ da Romtech):
+  # ficam com default aqui e podem ser trocados por variável de ambiente.
+  plano:
+    preco: ${PLANO_PRECO:39.90}
+  pix:
+    chave: ${PIX_CHAVE:43267577000177}
+    # O BR Code limita nome a 25 e cidade a 15 caracteres (sem acento).
+    nome: ${PIX_NOME:ROMTECH SOLUCOES}
+    cidade: ${PIX_CIDADE:BELO HORIZONTE}
+  # Com DDI, só dígitos (wa.me).
+  whatsapp: ${WHATSAPP_ROMTECH:5579998685492}
