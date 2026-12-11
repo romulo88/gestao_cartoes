@@ -739,3 +739,17 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   situação, fechamento/vencimento, total, previsto e fixos), para ver todas as faturas sem rolar;
   clicar abre os lançamentos. Trocar de mês fecha de novo. Não muda a performance (a tela já
   busca tudo numa consulta só) - é organização. Só frontend; tsc e lint OK.
+
+## v36 - cards do painel com cara de cartão de crédito (11/12, pedido do Romulo)
+
+- `components/cartao-credito.tsx` (`CartaoCredito`): degradê na cor do cartão (até 62% mais
+  escuro), chip dourado, símbolo de aproximação, "Fatura <mês>" + valor em destaque, barra do
+  limite (branca; âmbar a partir de 70%, vermelha a partir de 90%) ou "a vencer · sem limite",
+  e "Fecha dd/mm · Vence dd/mm" embaixo. Cor clara (luminância > 0,55, ex.: amarelo) troca o texto
+  para escuro. Levanta de leve no hover quando é link; o link compartilhado (`/ver`) usa o mesmo
+  card, sem hover. Mesmos dados de antes (só frontend).
+- Também: o card "Despesas mensais" vazio mandava usar "+ Despesa mensal" (botão que saiu na
+  v35); agora diz "Cadastre em Contas fixas".
+- Verificado: tsc, lint; navegador desktop (3 colunas) e celular (empilhados, sem estouro) com 4
+  cartões de teste (roxo, laranja sem limite, amarelo, quase preto). A API de teste não sobe pela
+  sandbox (loopback, ver v4): usei a API local do Romulo na 8081 com uma conta de teste, já apagada.
