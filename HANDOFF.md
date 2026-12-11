@@ -735,3 +735,7 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   (conta fixa: água, luz, aluguel) se cadastra no Orçamento ("+ Despesa" com "Repetir todo mês")
   ou em Contas fixas ("+ Nova conta fixa"). O `modo="mensal"` do `FormMovimento` continua no
   componente, sem uso. Só frontend; tsc e lint OK; tela não vista no navegador.
+- **Faturas abrem fechadas (mesmo dia):** todos os cartões começam recolhidos (só o cabeçalho:
+  situação, fechamento/vencimento, total, previsto e fixos), para ver todas as faturas sem rolar;
+  clicar abre os lançamentos. Trocar de mês fecha de novo. Não muda a performance (a tela já
+  busca tudo numa consulta só) - é organização. Só frontend; tsc e lint OK.
