@@ -727,3 +727,11 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Local: V12 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V12-*.sql`.
 - **Depende do SMTP**: sem e-mail funcionando ninguém novo entra (produção já tem, v32). Se um
   cliente não receber, o admin confirma à mão.
+
+## v35 - painel só com lançamentos do dia a dia (11/12, pedido do Romulo)
+
+- Saiu o botão **+ Despesa mensal** do painel. Ficam **+ Cartão**, **+ Débito/Pix**, **+ Receita**
+  (mantida por facilitar) e **⇄ Transferir** - 2x2 no celular, em linha no desktop. Despesa mensal
+  (conta fixa: água, luz, aluguel) se cadastra no Orçamento ("+ Despesa" com "Repetir todo mês")
+  ou em Contas fixas ("+ Nova conta fixa"). O `modo="mensal"` do `FormMovimento` continua no
+  componente, sem uso. Só frontend; tsc e lint OK; tela não vista no navegador.
