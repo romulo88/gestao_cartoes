@@ -775,3 +775,15 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   Novo cartão, Nova conta fixa, Nova recorrência, Nova despesa/receita do Orçamento: todos os campos
   16px e nada passa da largura; desktop 1280 continua 14px e em 2 colunas. NÃO testado num iPhone
   de verdade (o zoom do Safari não se reproduz no navegador de teste) - conferir em produção.
+
+## v38 - nomes e ordem do menu (13/12, sugestão minha aprovada pelo Romulo)
+
+- Menu: **Painel · Gastos · Faturas · Meu mês · Cartões · Bancos · Assinaturas · Categorias**
+  (era Painel, Orçamento, Contas, Cartões, Lançamentos, Recorrentes, Faturas, Categorias).
+  Gastos = `/lancamentos`, Meu mês = `/orcamento`, Bancos = `/contas`, Assinaturas = `/recorrentes`.
+- Só o texto mudou: **rotas, código, API e banco continuam com os nomes antigos** (favoritos e
+  links seguem valendo). Títulos das telas e os textos que citavam os nomes antigos foram
+  trocados junto ("Nova assinatura", "na tela Bancos", "Despesa fixa (mostrar em Meu mês)",
+  "assinaturas previstas" nos gráficos...). Nas conversas, "Orçamento" = tela Meu mês.
+- Ficou de propósito: "+ Nova conta" dentro de Bancos e o destaque "Orçamento do mês" do login.
+- Verificado: tsc, lint. Tela não vista no navegador (só troca de texto).
