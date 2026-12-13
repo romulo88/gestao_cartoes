@@ -753,3 +753,25 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Verificado: tsc, lint; navegador desktop (3 colunas) e celular (empilhados, sem estouro) com 4
   cartões de teste (roxo, laranja sem limite, amarelo, quase preto). A API de teste não sobe pela
   sandbox (loopback, ver v4): usei a API local do Romulo na 8081 com uma conta de teste, já apagada.
+
+## v37 - formulários e modais no celular (13/12, achado do Romulo no iPhone)
+
+- Problema: tocar num campo do modal (ex.: Débito/Pix) dava zoom na página e o "Salvar" ficava
+  cortado à direita; ele tinha que tirar o zoom com os dedos.
+- Causas e correções (valem para todos os formulários e modais):
+  - **Fonte dos campos < 16px** → o Safari do iPhone dá zoom ao focar. `globals.css`: no celular
+    (< 640px) input/select/textarea com 16px; desktop segue `text-sm`. Os dois campos com
+    `!text-xs` (fatura da compra em `form-compra.tsx`, link compartilhado em Minha conta) viraram
+    `!text-base sm:!text-xs`.
+  - **Campo de data do iOS** tem largura mínima própria e estourava a coluna: sem aparência
+    nativa no celular (`appearance: none`, `min-width: 0`). `Campo` ganhou `min-w-0`.
+  - **Formulários em 2 colunas** (`grid grid-cols-2`) agora empilham no celular
+    (`grid gap-3 sm:grid-cols-2`): cartões, contas, contas fixas, extrato, recorrentes, compra,
+    orçamento.
+  - **Modal**: altura `92dvh` (acompanha a barra do navegador/teclado), `overscroll-contain` e
+    folga da área segura embaixo. Viewport com `interactive-widget=resizes-content` (Android: o
+    teclado encolhe a página e o modal fica acima dele).
+- Verificado: tsc, lint; navegador em 375 px - Débito/Pix, Receita, Compra, Nova/Editar conta,
+  Novo cartão, Nova conta fixa, Nova recorrência, Nova despesa/receita do Orçamento: todos os campos
+  16px e nada passa da largura; desktop 1280 continua 14px e em 2 colunas. NÃO testado num iPhone
+  de verdade (o zoom do Safari não se reproduz no navegador de teste) - conferir em produção.
