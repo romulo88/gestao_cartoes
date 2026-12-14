@@ -843,3 +843,18 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - A pedido do Romulo, a tela não cita mais o Claude/Anthropic: fica só "O PDF é usado só para ler os
   lançamentos e não fica guardado no sistema." (a política de privacidade ainda precisa citar o
   envio a um serviço de IA externo).
+
+## v41 - política de privacidade (14/12, pedido do Romulo)
+
+- Não existia. Página pública **/privacidade** (`app/privacidade/page.tsx`, sem login): controladora
+  Romtech Soluções (CNPJ da chave Pix), dados guardados, **Importar fatura** (PDF enviado à
+  Anthropic, nos EUA, só para a leitura; não guardado; senha não guardada; sem treino; transferência
+  internacional art. 33 LGPD; opção de cadastrar à mão), finalidades, fornecedores (hospedagem,
+  e-mail, IA), segurança/retenção, direitos do titular (pedido pelo WhatsApp da Romtech com o e-mail
+  da conta; ANPD). Aqui o fornecedor de IA é nomeado de propósito (transparência da LGPD); na tela
+  de importação, não.
+- Links: rodapé do login, "Ao criar a conta, você concorda com a Política de privacidade" no
+  cadastro, "Saiba mais" na nota da importação. Data da versão em `ATUALIZADA_EM` - trocar quando o
+  texto mudar. Não há exclusão de conta pelo próprio usuário: é pedida e feita pelo admin.
+- Texto escrito por mim, não revisado por advogado. Verificado: lint; página no `next dev` do Romulo
+  (3002), desktop e celular sem estouro; link no login.
