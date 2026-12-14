@@ -68,6 +68,19 @@
       <version>0.12.6</version>
       <scope>runtime</scope>
     </dependency>
+    <!-- Importar fatura: abrir PDF com senha (a cópia sem proteção vai para a IA). -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>3.0.5</version>
+      <exclusions>
+        <!-- O Spring já traz a API de log (spring-jcl); o jar duplicado gera aviso no start. -->
+        <exclusion>
+          <groupId>commons-logging</groupId>
+          <artifactId>commons-logging</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
     <!-- Importar fatura em PDF: a API do Claude lê as compras (importacao/LeitorFaturaIa). -->
     <dependency>
       <groupId>com.anthropic</groupId>

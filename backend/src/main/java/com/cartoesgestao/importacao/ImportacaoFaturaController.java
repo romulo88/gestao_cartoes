@@ -28,7 +28,8 @@ public class ImportacaoFaturaController {
     /** Lê o PDF e devolve a prévia (não grava nada). */
     @PostMapping(value = "/{id}/importar-fatura", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public PreviaImportacao ler(
-            @AuthenticationPrincipal UsuarioAutenticado u, @PathVariable Integer id, @RequestParam("arquivo") MultipartFile arquivo) {
-        return service.ler(u.id(), id, arquivo);
+            @AuthenticationPrincipal UsuarioAutenticado u, @PathVariable Integer id, @RequestParam("arquivo") MultipartFile arquivo,
+            @RequestParam(value = "senha", required = false) String senha) {
+        return service.ler(u.id(), id, arquivo, senha);
     }
 }

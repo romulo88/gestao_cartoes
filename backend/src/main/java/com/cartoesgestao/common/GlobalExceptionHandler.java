@@ -26,6 +26,13 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
     }
 
+    /** PDF com senha: 400 com {@code error} próprio (a tela pede a senha). */
+    @ExceptionHandler(com.cartoesgestao.importacao.SenhaPdfException.class)
+    public ResponseEntity<ErrorResponse> handleSenhaPdf(com.cartoesgestao.importacao.SenhaPdfException ex) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), com.cartoesgestao.importacao.SenhaPdfException.CODIGO, ex.getMessage()));
+    }
+
     @ExceptionHandler(InvalidRequestException.class)
     public ResponseEntity<ErrorResponse> handleInvalidRequest(InvalidRequestException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

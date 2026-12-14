@@ -57,9 +57,10 @@ public class ImportacaoFaturaService {
         this.maxPorDia = maxPorDia;
     }
 
-    public PreviaImportacao ler(Integer usuarioId, Integer cartaoId, MultipartFile arquivo) {
+    public PreviaImportacao ler(Integer usuarioId, Integer cartaoId, MultipartFile arquivo, String senha) {
         Cartao cartao = cartaoService.buscar(usuarioId, cartaoId);
-        byte[] pdf = conferirPdf(arquivo);
+        // Abre antes de contar o uso: PDF com senha (ou senha errada) não gasta leitura da IA.
+        byte[] pdf = AberturaPdf.semSenha(conferirPdf(arquivo), senha);
         registrarUso(usuarioId);
         FaturaLida lida = leitor.ler(pdf);
 

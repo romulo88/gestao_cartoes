@@ -822,3 +822,21 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   trocar mês nov/26 → "2/12" gravou com 1ª fatura out/26, categoria e observação salvas.
 - **NÃO testado com uma fatura real** (sem chave da API aqui). Primeiro teste de verdade: na VPS,
   com a chave, subir uma fatura do Romulo e conferir a prévia antes de cadastrar.
+
+## v40 - importar fatura com PDF protegido por senha (14/12, pedido do Romulo)
+
+- Muitos bancos protegem a fatura com senha (parte do CPF). Antes dava "Tente de novo em alguns
+  minutos" (enganoso). Agora: o backend abre o PDF com a **PDFBox 3.0.5** (`AberturaPdf`) antes de
+  mandar à IA. Sem senha → 400 com `error = "PDF Password"` ("Esse PDF tem senha..."); a tela
+  mostra o campo **Senha do PDF** e reenvia (`senha` opcional no multipart). Senha errada → mesmo
+  código, "Senha do PDF incorreta". Senha certa (ou PDF só com restrição de cópia/impressão) →
+  cópia **sem proteção, só em memória**, vai para a IA. A senha não é guardada nem logada.
+- Abrir o PDF vem **antes** de contar o uso do dia: tentativa sem senha/senha errada não gasta
+  leitura da IA. Arquivo quebrado → 400 "Não deu para abrir o PDF".
+- `commons-logging` excluído da PDFBox (o Spring já traz o `spring-jcl`; o jar duplicado dava aviso).
+- Verificado: `mvn test` (+ `AberturaPdfTest`: sem proteção volta igual, sem senha/errada/certa,
+  só restrição de cópia, arquivo quebrado); API local na 8082 com PDF AES-256 de teste (400 / 400 /
+  certa passa e chega na IA - 503 pela chave falsa); log sem a senha; navegador (campo aparece,
+  "incorreta", certa segue); tsc e lint (tsc numa cópia: o `next dev` do Romulo na 3002 estava
+  reescrevendo `.next/dev/types`). Conta de teste apagada.
+- Deploy: backend primeiro (o front manda `senha`; o backend antigo ignoraria e daria 503).
