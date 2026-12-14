@@ -56,6 +56,14 @@ public class CompraController {
         return service.criar(u.id(), req);
     }
 
+    /** Várias compras de uma vez (importação de fatura); responde quantas foram criadas. */
+    @PostMapping("/lote")
+    @ResponseStatus(HttpStatus.CREATED)
+    public java.util.Map<String, Integer> criarVarias(
+            @AuthenticationPrincipal UsuarioAutenticado u, @Valid @RequestBody com.cartoesgestao.compra.dto.CompraLoteRequest req) {
+        return java.util.Map.of("criadas", service.criarVarias(u.id(), req.compras()));
+    }
+
     @PutMapping("/{id}")
     public CompraResponse atualizar(
             @AuthenticationPrincipal UsuarioAutenticado u, @PathVariable Integer id, @Valid @RequestBody CompraRequest req) {

@@ -20,6 +20,9 @@ public interface CompraRepository extends JpaRepository<Compra, Integer>, JpaSpe
 
     boolean existsByCartaoId(Integer cartaoId);
 
+    /** Compras de um cartão (importação de fatura: achar as já cadastradas). */
+    List<Compra> findByCartaoIdAndUsuarioId(Integer cartaoId, Integer usuarioId);
+
     /** [descricao, categoriaId] das compras categorizadas, mais recentes primeiro - base da
      * sugestão de categoria (ver RegraSugestao). O Pageable limita quantas olhar. */
     @Query("""

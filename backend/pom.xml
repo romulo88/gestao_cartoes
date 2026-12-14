@@ -68,6 +68,13 @@
       <version>0.12.6</version>
       <scope>runtime</scope>
     </dependency>
+    <!-- Importar fatura em PDF: a API do Claude lê as compras (importacao/LeitorFaturaIa). -->
+    <dependency>
+      <groupId>com.anthropic</groupId>
+      <artifactId>anthropic-java</artifactId>
+      <version>3.16.0</version>
+    </dependency>
+
 
     <dependency>
       <groupId>org.postgresql</groupId>

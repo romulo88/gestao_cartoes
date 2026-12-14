@@ -21,6 +21,12 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  # Upload do PDF da fatura (importação). O service confere de novo (8MB).
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+
   # E-mail (por enquanto só o "Esqueci minha senha"). Mesmo SMTP do Commander: em produção os
   # MAIL_* vêm do /opt/cartoes/.env (copiados do /opt/condominio/.env). Sem MAIL_HOST o envio é
   # pulado com um aviso no log - nunca derruba a ação (ver notificacao/EmailService).
@@ -85,3 +91,12 @@ app:
     cidade: ${PIX_CIDADE:BELO HORIZONTE}
   # Com DDI, só dígitos (wa.me).
   whatsapp: ${WHATSAPP_ROMTECH:5579998685492}
+
+  # Importar fatura em PDF (Cartões → Importar fatura): a API do Claude lê os lançamentos.
+  # Sem ANTHROPIC_API_KEY a importação fica escondida na tela (503 se chamada). Em produção a
+  # chave vai no /opt/cartoes/.env (ver DEPLOY.md, "Importar fatura").
+  ia:
+    chave: ${ANTHROPIC_API_KEY:}
+    modelo: ${IA_MODELO:claude-opus-5-5}
+    # Cada leitura custa na API: limite por usuário em 24 h.
+    importacoes-por-dia: ${IA_IMPORTACOES_POR_DIA:10}

@@ -787,3 +787,38 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   "assinaturas previstas" nos gráficos...). Nas conversas, "Orçamento" = tela Meu mês.
 - Ficou de propósito: "+ Nova conta" dentro de Bancos e o destaque "Orçamento do mês" do login.
 - Verificado: tsc, lint. Tela não vista no navegador (só troca de texto).
+
+## v39 - importar a fatura passada em PDF (13/12, pedido do Romulo)
+
+- Objetivo dele: no cadastro inicial, subir a última fatura fechada e o sistema cadastrar as
+  compras parceladas; depois só falta lançar as compras da fatura aberta.
+- Decisões dele: leitura **com IA (Claude)** em vez de um leitor por banco; por padrão entram
+  **só as parceladas a vencer** (à vista e últimas parcelas aparecem desmarcadas, escondidas atrás
+  de "Mostrar também...").
+- Tela **Cartões → Importar fatura** (`components/importar-fatura.tsx`, só aparece se o servidor
+  tiver a chave e houver cartão ativo): escolhe cartão + PDF → `POST /api/cartoes/{id}/importar-fatura`
+  (multipart, até 8MB, confere o "%PDF") devolve a **prévia, sem gravar**. Cada linha "03/10 de R$
+  100" vira a compra inteira: 10x, total R$ 1.000, 1ª fatura = fatura lida - 2 meses
+  (`RegraImportacao`, com testes). A fatura lida sai do **vencimento** que a IA achou no PDF (sem
+  ele: última fatura fechada do cartão, com aviso); dá para trocar o mês na prévia e a 1ª fatura é
+  recalculada na tela. Categoria = mesma sugestão do lançamento manual (trocável por linha).
+  "Parece já cadastrada" (mesmas parcelas, total ±1 centavo por parcela, data ±5 dias) vem
+  desmarcada. Pagamentos/estornos são ignorados (contados).
+- Gravar: `POST /api/compras/lote` (`CompraService.criarVarias`, até 300, **tudo ou nada**), com
+  observação "Importada da fatura <mês>".
+- IA (`importacao/LeitorFaturaIa`): SDK `anthropic-java` 3.16.0, endpoint beta com structured
+  output (`FaturaLida`/`LinhaLida`), modelo `claude-opus-5-5` (effort medium), **fallback
+  automático da API** se o modelo recusar (`fallbacksDefault`). Chave em `ANTHROPIC_API_KEY`
+  (DEPLOY.md, "Importar fatura"); `IA_MODELO` troca o modelo. Limite de **10 leituras por usuário
+  em 24 h** (em memória - reiniciar zera). Log só com tamanho/linhas/tokens. Erros: sem chave 503
+  "não está configurada"; API fora/chave errada 503 "Tente de novo"; recusa ou fatura grande
+  demais 400. Proxy do Next com `experimental.proxyTimeout` 180 s (padrão 30 s).
+- Custo estimado com Opus 5.5 ($4/$20 por milhão de tokens): uns US$ 0,10-0,20 por fatura de
+  poucas páginas. Não medido com fatura real.
+- Verificado: `mvn test` (+ `RegraImportacaoTest`), tsc, lint; API local (backend na 8082 com chave
+  falsa): não-PDF 400, >8MB 400, cartão de outro 404, sem token 401, chave inválida 503 com
+  mensagem, lote 201 e lote com um item ruim 404 **sem gravar nenhum**; navegador com a resposta da
+  IA simulada: prévia (duplicada desmarcada, à vista escondida), celular sem estouro e campos 16px,
+  trocar mês nov/26 → "2/12" gravou com 1ª fatura out/26, categoria e observação salvas.
+- **NÃO testado com uma fatura real** (sem chave da API aqui). Primeiro teste de verdade: na VPS,
+  com a chave, subir uma fatura do Romulo e conferir a prévia antes de cadastrar.

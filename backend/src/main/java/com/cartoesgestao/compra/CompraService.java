@@ -100,6 +100,18 @@ public class CompraService {
         return CompraResponse.de(repository.save(c), LocalDate.now());
     }
 
+    /** Várias compras numa transação só (importação de fatura): erro em uma desfaz todas. */
+    @Transactional
+    public int criarVarias(Integer usuarioId, List<CompraRequest> compras) {
+        for (CompraRequest req : compras) {
+            Compra c = new Compra();
+            c.setUsuarioId(usuarioId);
+            aplicar(usuarioId, c, req);
+            repository.save(c);
+        }
+        return compras.size();
+    }
+
     /** Compra gerada por uma recorrência (chamado dentro da transação da geração). */
     public Compra gerarDeRecorrencia(Integer usuarioId, Integer recorrenciaId, CompraRequest req) {
         Compra c = new Compra();

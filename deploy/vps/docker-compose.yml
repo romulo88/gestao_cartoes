@@ -56,6 +56,10 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      # Importar fatura em PDF (Claude). Vazio = botão "Importar fatura" escondido.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      IA_MODELO: ${IA_MODELO:-claude-opus-5-5}
+      IA_IMPORTACOES_POR_DIA: ${IA_IMPORTACOES_POR_DIA:-10}
     networks: [interna]
 
   cartoes-web:

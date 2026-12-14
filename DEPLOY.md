@@ -90,6 +90,22 @@ A V12 marca todas as contas existentes como confirmadas; só as novas precisam a
 para configurar além do SMTP (o mesmo do "Esqueci minha senha"). Deploy: **backend primeiro** -
 o front novo espera o cadastro sem sessão. Backup do banco da VPS antes, como sempre.
 
+## Importar fatura em PDF (v39)
+
+A tela Cartões ganha **Importar fatura**: a API do Claude (Anthropic) lê o PDF e monta a lista de
+compras para revisar. Precisa de uma **chave da API** da Anthropic (console.anthropic.com → API
+Keys, com crédito na conta). Na VPS:
+
+1. Em `/opt/cartoes/.env`: `ANTHROPIC_API_KEY=sk-ant-...` (só você digita; nunca no repositório).
+2. No `/opt/cartoes/docker-compose.yml`, repassar ao `cartoes-backend` as linhas
+   `ANTHROPIC_API_KEY`, `IA_MODELO` e `IA_IMPORTACOES_POR_DIA` (ver `deploy/vps/docker-compose.yml`).
+3. `docker compose up -d --force-recreate cartoes-backend`.
+
+Sem a chave tudo funciona e o botão simplesmente não aparece. `IA_MODELO` (padrão
+`claude-opus-5-5`) troca o modelo sem deploy; `IA_IMPORTACOES_POR_DIA` (padrão 10) limita as
+leituras por usuário em 24 h. O log registra só tamanho, nº de linhas e tokens - nunca o conteúdo.
+Deploy: **backend primeiro** (o front chama `/api/cartoes/importar-fatura/disponivel`).
+
 ## Pegadinha do BACKEND_URL (a mesma do Commander)
 
 O destino do proxy `/api/*` é gravado no **build** do Next. Em produção entra como build-arg
