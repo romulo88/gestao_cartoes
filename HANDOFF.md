@@ -840,3 +840,6 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   "incorreta", certa segue); tsc e lint (tsc numa cópia: o `next dev` do Romulo na 3002 estava
   reescrevendo `.next/dev/types`). Conta de teste apagada.
 - Deploy: backend primeiro (o front manda `senha`; o backend antigo ignoraria e daria 503).
+- A pedido do Romulo, a tela não cita mais o Claude/Anthropic: fica só "O PDF é usado só para ler os
+  lançamentos e não fica guardado no sistema." (a política de privacidade ainda precisa citar o
+  envio a um serviço de IA externo).
