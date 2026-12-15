@@ -1,7 +1,6 @@
 package com.cartoesgestao.compra;
 
 import com.cartoesgestao.dashboard.dto.TotalAgrupado;
-import com.cartoesgestao.dashboard.dto.TotalPorChave;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -29,7 +28,7 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Integer> {
               join fetch p.compra c
               join fetch c.cartao
              where c.usuarioId = :usuarioId and p.competencia = :competencia
-               and (c.fixa = true or c.recorrenciaId in (select r.id from Recorrencia r where r.fixa = true))
+               and (c.fixa = true or c.recorrenciaId in (select r.id from Recorrencia r where r.usuarioId = :usuarioId and r.fixa = true))
              order by c.descricao, c.id
             """)
     List<Parcela> fixasDaFatura(@Param("usuarioId") Integer usuarioId, @Param("competencia") LocalDate competencia);
@@ -49,7 +48,7 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Integer> {
             select new com.cartoesgestao.dashboard.dto.TotalAgrupado(c.cartao.id, p.competencia, sum(p.valor))
               from Parcela p join p.compra c
              where c.usuarioId = :usuarioId and p.competencia between :inicio and :fim
-               and (c.fixa = true or c.recorrenciaId in (select r.id from Recorrencia r where r.fixa = true))
+               and (c.fixa = true or c.recorrenciaId in (select r.id from Recorrencia r where r.usuarioId = :usuarioId and r.fixa = true))
              group by c.cartao.id, p.competencia
             """)
     List<TotalAgrupado> totaisFixosPorCartaoEMes(
@@ -64,13 +63,4 @@ public interface ParcelaRepository extends JpaRepository<Parcela, Integer> {
             """)
     List<TotalAgrupado> totaisPorCategoria(
             @Param("usuarioId") Integer usuarioId, @Param("competencia") LocalDate competencia);
-
-    /** Saldo ainda a pagar por cartão: parcelas da fatura {@code desde} em diante. */
-    @Query("""
-            select new com.cartoesgestao.dashboard.dto.TotalPorChave(c.cartao.id, sum(p.valor))
-              from Parcela p join p.compra c
-             where c.usuarioId = :usuarioId and p.competencia >= :desde
-             group by c.cartao.id
-            """)
-    List<TotalPorChave> emAbertoPorCartao(@Param("usuarioId") Integer usuarioId, @Param("desde") LocalDate desde);
 }

@@ -34,6 +34,8 @@ public class DashboardService {
 
     private static final int MESES_ANTES = 6;
     private static final int MESES_DEPOIS = 6;
+    /** Fim aberto das somas de parcelas (parcelas lançadas vão no máximo uns anos à frente). */
+    private static final LocalDate SEM_FIM = LocalDate.of(2200, 1, 1);
 
     private final CartaoRepository cartaoRepository;
     private final CategoriaRepository categoriaRepository;
@@ -54,13 +56,23 @@ public class DashboardService {
     @Transactional(readOnly = true)
     public DashboardResponse doMes(Integer usuarioId, YearMonth mes) {
         List<Cartao> cartoes = cartaoRepository.findByUsuarioIdOrderByNomeAsc(usuarioId);
+        LocalDate hoje = LocalDate.now();
+        Map<Integer, YearMonth> desde = new HashMap<>();
+        for (Cartao c : cartoes) {
+            desde.put(c.getId(), RegraFatura.primeiraNaoVencida(hoje, c.getDiaFechamento(), c.getDiaVencimento()));
+        }
+        YearMonth menor = desde.values().stream().min(Comparator.naturalOrder()).orElse(YearMonth.from(hoje));
 
-        // Série: uma consulta só para os 13 meses, agrupada por cartão e mês.
+        // UMA consulta de parcelas (por cartão e mês) serve à série, ao comprometido futuro e ao
+        // limite em aberto - antes eram três sobre faixas que se sobrepõem.
         YearMonth inicio = mes.minusMonths(MESES_ANTES);
         YearMonth fim = mes.plusMonths(MESES_DEPOIS);
+        YearMonth primeiro = inicio.isBefore(menor) ? inicio : menor;
+        List<TotalAgrupado> totais = parcelaRepository.totaisPorCartaoEMes(usuarioId, primeiro.atDay(1), SEM_FIM);
         Map<YearMonth, Map<Integer, BigDecimal>> porMes = new HashMap<>();
-        for (TotalAgrupado t : parcelaRepository.totaisPorCartaoEMes(usuarioId, inicio.atDay(1), fim.atDay(1))) {
-            porMes.computeIfAbsent(YearMonth.from(t.competencia()), k -> new HashMap<>()).put(t.chave(), t.total());
+        for (TotalAgrupado t : totais) {
+            YearMonth m = YearMonth.from(t.competencia());
+            if (!m.isBefore(inicio) && !m.isAfter(fim)) porMes.computeIfAbsent(m, k -> new HashMap<>()).put(t.chave(), t.total());
         }
         Map<YearMonth, BigDecimal> previsto = previstoRecorrente(usuarioId, inicio, fim);
         List<PontoSerie> serie = new ArrayList<>();
@@ -78,19 +90,13 @@ public class DashboardService {
         BigDecimal totalAnterior = soma(porMes.getOrDefault(mes.minusMonths(1), Map.of()).values());
         // Comprometido futuro: só a parte da série depois do mês (a série cobre 6 meses à
         // frente; parcelas além disso também contam, por isso consulta própria).
-        BigDecimal comprometidoFuturo = soma(parcelaRepository.emAbertoPorCartao(usuarioId, mes.plusMonths(1).atDay(1))
-                .stream().map(TotalPorChave::total).toList());
+        BigDecimal comprometidoFuturo = soma(totais.stream()
+                .filter(t -> YearMonth.from(t.competencia()).isAfter(mes)).map(TotalAgrupado::total).toList());
 
         // Limite: o que ainda vai sair de cada cartão - parcelas das faturas que não venceram
         // (cada cartão tem a sua, fecham em dias diferentes). Independe do mês escolhido.
-        LocalDate hoje = LocalDate.now();
-        Map<Integer, YearMonth> desde = new HashMap<>();
-        for (Cartao c : cartoes) {
-            desde.put(c.getId(), RegraFatura.primeiraNaoVencida(hoje, c.getDiaFechamento(), c.getDiaVencimento()));
-        }
         Map<Integer, BigDecimal> emAberto = new HashMap<>();
-        YearMonth menor = desde.values().stream().min(Comparator.naturalOrder()).orElse(YearMonth.from(hoje));
-        for (TotalAgrupado t : parcelaRepository.totaisPorCartaoEMes(usuarioId, menor.atDay(1), LocalDate.of(2200, 1, 1))) {
+        for (TotalAgrupado t : totais) {
             YearMonth d = desde.get(t.chave());
             if (d != null && !YearMonth.from(t.competencia()).isBefore(d)) emAberto.merge(t.chave(), t.total(), BigDecimal::add);
         }

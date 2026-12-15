@@ -858,3 +858,39 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   texto mudar. Não há exclusão de conta pelo próprio usuário: é pedida e feita pelo admin.
 - Texto escrito por mim, não revisado por advogado. Verificado: lint; página no `next dev` do Romulo
   (3002), desktop e celular sem estouro; link no login.
+- Importar fatura ganhou um selo amarelo ao lado do título: "⚠ A fatura será descartada após a
+  importação das compras" (`Modal` aceita `aoLadoDoTitulo`).
+- Ajuste (v42): a política cita os 4 últimos dígitos do cartão (`cartoes.final_cartao`), que o
+  sistema guarda se a pessoa informar.
+
+## v42 - revisão de consultas e gargalos (14/12, pedido do Romulo)
+
+- Medido numa base de carga descartável (3 mil usuários, 900 mil compras, 5 milhões de parcelas,
+  600 mil movimentos, no mesmo Postgres, banco `cartoes_carga`, apagado depois): todas as consultas
+  principais (fatura, somas por cartão/mês, saldos, extrato, lançamentos, pagos do período) usam
+  índice e rodam em 1-12 ms. O custo cresce com o histórico de CADA usuário, não com o total.
+- Corrigido:
+  - **V13** (`V13__indices_categoria.sql`): índices parciais em `compras(categoria_id)` e
+    `movimentos(categoria_id)`. Apagar uma categoria (ou uma conta, que apaga as categorias em
+    cascata) fazia o `ON DELETE SET NULL` varrer as tabelas inteiras de todos os usuários: 120 ms
+    → 9 ms por categoria na base de carga (uma conta com 21 categorias levava ~2,5 s).
+  - `ParcelaRepository.fixasDaFatura` / `totaisFixosPorCartaoEMes`: a subconsulta das assinaturas
+    fixas olhava as de TODOS os usuários; agora filtra por `usuarioId`.
+  - Painel (`DashboardService`): 3 somas de parcelas sobre faixas sobrepostas → 1 (série,
+    comprometido futuro e limite em aberto saem da mesma lista). Saiu `emAbertoPorCartao`.
+    Era o item pendente da v22.
+  - Painel (front): trocar o mês recarregava 6 endpoints; agora só `dashboard` e `faturas` do mês.
+    Contas, últimos 7 dias, receitas x despesas e o card do próximo mês carregam ao abrir e depois
+    de lançar algo.
+- Verificado: `mvn test`; backend novo (8082) x o do Romulo (8081, código antigo) na conta de carga:
+  11 respostas idênticas byte a byte (painel em 4 meses, faturas, Meu mês em 3 meses, próximas
+  faturas, card do painel, receitas x despesas); navegador: troca de mês = 2 chamadas; lint.
+- Visto e deixado como está: `criarVarias` (importação) faz 2 SELECTs por compra (cartão e
+  categoria) - irrelevante para ~30 compras; `historicoDeCategorias` lê até 1.000 linhas por
+  sugestão (com índice, ~1 ms); Administração conta compras/movimentos de todos com GROUP BY
+  (~125 ms com 3 mil usuários - só o admin abre).
+- Observação: apagar um usuário depende da ORDEM em que as FKs foram criadas (`compras.cartao_id`
+  não tem cascata; funciona porque a cascata de `compras.usuario_id` roda junto). Num banco
+  recriado por `pg_dump --schema-only` a exclusão falhou. Produção foi criada pelas migrations, OK.
+- Local: V13 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V13-*.sql`.
+  Produção: só índices (CREATE INDEX em tabelas pequenas, instantâneo).
