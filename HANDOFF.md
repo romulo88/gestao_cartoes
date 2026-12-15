@@ -919,3 +919,14 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   "Despesas + faturas" de Meu mês de dez/26); navegador 1280 e 375 (sem estouro), Análises abre e guarda.
 - Pendente combinado: aviso por e-mail ao admin quando acabarem os créditos da IA (com mensagem clara
   na tela); exclusão de usuário sem depender da ordem das FKs (ver v42).
+
+## v44 - barra de navegação embaixo no celular (14/12, item 4 da revisão de design)
+
+- Celular (< 640px): o menu do topo (que cortava na lateral) some e entra uma barra fixa embaixo
+  (`BarraCelular` em `components/app-shell.tsx`): **Painel · Gastos · Meu mês · Cartões · Mais**,
+  com ícones. "Mais" abre uma folha com Faturas, Bancos, Assinaturas, Categorias (e Administração
+  para admin), Minha conta e Sair; fecha ao trocar de tela ou tocando fora. "Mais" fica marcado
+  quando a tela atual está dentro dele. `main` ganhou folga embaixo no celular; modais (z-50) ficam
+  por cima da barra (z-40). Desktop sem mudança. Só frontend.
+- Verificado: tsc, lint; navegador 375 (barra, folha, Faturas pelo Mais, sem estouro) e 1280 (menu
+  do topo como antes, sem a barra). NÃO testado num iPhone de verdade (área segura do fundo).
