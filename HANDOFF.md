@@ -894,3 +894,28 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   recriado por `pg_dump --schema-only` a exclusão falhou. Produção foi criada pelas migrations, OK.
 - Local: V13 aplicada; backup antes em `cartoes-gestao-backups\cartoes_gestao-antes-V13-*.sql`.
   Produção: só índices (CREATE INDEX em tabelas pequenas, instantâneo).
+
+## v43 - painel, Meu mês e categorias com design novo (14/12, protótipos aprovados pelo Romulo)
+
+- Protótipos (página de design privada) aprovados: "As três". Feito:
+  1. **Painel**: destaque escuro no topo "Como está <mês>" (sempre o mês de hoje): saldo das contas
+     do dia a dia, ainda entra / ainda sai até o fim do mês (contas x faturas), pílulas das contas, e
+     "Sobra prevista" ou "Falta para fechar o mês" (âmbar) com a barra de % das contas do mês pagas.
+     Mesmo número do saldo previsto de Meu mês. Backend: `resumo` (`ResumoMesPainel`) no
+     `GET /api/orcamento/painel` (`OrcamentoService.resumoDoMes`; nulo sem contas). Os 4 cards viraram
+     compactos com ícone (fixas, já devo, faturas, comprometido). Categorias e Últimos 7 dias lado a
+     lado. Gráficos (faturas mês a mês, receitas x despesas, rosca por cartão) foram para **Análises**,
+     recolhida por padrão (escolha guardada em `localStorage` `painel.analises`). O link compartilhado
+     (`/ver`) continua com os gráficos abertos e sem o destaque.
+  2. **Meu mês**: card largo com o previsto em contexto ("você termina <mês> com R$ X" ou "faltam
+     R$ X", âmbar, com a barra do pago); um aviso âmbar só para as contas vencidas sem "Paguei" (no
+     lugar do chip vermelho); linhas com o selo "venceu" e botão âmbar. Vermelho de saldo negativo
+     virou âmbar (painel também).
+  3. **Por categoria**: barra na cor da categoria (vermelha só acima do limite) e selo "N% do limite"
+     a partir de 80%.
+- Não feito (itens 4 a 10 da revisão de design): menu inferior no celular, filtros de Gastos, Faturas
+  vazia no desktop, fonte/cor da marca, estados vazios.
+- Verificado: `mvn test`, tsc, lint; API na conta de carga (resumo do painel = saldo previsto e
+  "Despesas + faturas" de Meu mês de dez/26); navegador 1280 e 375 (sem estouro), Análises abre e guarda.
+- Pendente combinado: aviso por e-mail ao admin quando acabarem os créditos da IA (com mensagem clara
+  na tela); exclusão de usuário sem depender da ordem das FKs (ver v42).

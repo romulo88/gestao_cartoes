@@ -114,6 +114,24 @@ public final class OrcamentoDtos {
     public record PainelOrcamento(
             YearMonth mesAtual,
             List<MovimentoResponse> despesasFixasAtual,
-            ProximoMesPainel proximo) {
+            ProximoMesPainel proximo,
+            ResumoMesPainel resumo) {
+    }
+
+    /**
+     * Destaque do painel ("Como está dezembro"), sempre do mês de hoje. Mesma conta do saldo
+     * previsto do Orçamento: {@code saldoPrevisto} = saldo das contas do dia a dia no fim do mês
+     * + {@code entra} - {@code saiDespesas} - {@code saiFaturas} (pendentes até o fim do mês,
+     * atrasados inclusive). {@code contasDoMes}/{@code contasPagas}: despesas fixas + faturas do
+     * mês (o "Despesas + faturas" do Orçamento). Nulo sem contas cadastradas.
+     */
+    public record ResumoMesPainel(
+            BigDecimal saldoHoje,
+            BigDecimal entra,
+            BigDecimal saiDespesas,
+            BigDecimal saiFaturas,
+            BigDecimal saldoPrevisto,
+            BigDecimal contasDoMes,
+            BigDecimal contasPagas) {
     }
 }

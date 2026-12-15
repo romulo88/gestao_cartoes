@@ -31,6 +31,7 @@ import com.cartoesgestao.orcamento.dto.OrcamentoDtos.OrcamentoResponse;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PagamentoInfo;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.PagarFaturaRequest;
 import com.cartoesgestao.orcamento.dto.OrcamentoDtos.Resumo;
+import com.cartoesgestao.orcamento.dto.OrcamentoDtos.ResumoMesPainel;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -210,7 +211,10 @@ public class OrcamentoService {
         movimentoService.gerarDoUsuario(usuarioId);
 
         LocalDate hoje = LocalDate.now();
-        LocalDate inicio = contaService.inicioDoControle(usuarioId);
+        List<ContaResponse> contas = contaService.listar(usuarioId);
+        // Mesma regra de doMes (e de ContaRepository.inicioDoControle), sem consulta a mais.
+        LocalDate inicio = contas.stream().map(ContaResponse::dataSaldoInicial).filter(d -> d != null)
+                .min(Comparator.naturalOrder()).orElse(null);
         YearMonth atual = YearMonth.from(hoje);
         YearMonth proximo = atual.plusMonths(1);
 
@@ -238,7 +242,48 @@ public class OrcamentoService {
                     hoje.isBefore(RegraFatura.dataFechamento(proximo, c.getDiaFechamento(), c.getDiaVencimento())),
                     p == null ? null : new PagamentoInfo(p.getId(), p.getValor(), p.getDataPagamento(), ref(p.getConta()))));
         }
-        return new PainelOrcamento(atual, fixasAtual, new ProximoMesPainel(proximo, despesasProximo, faturas, receitasProximo));
+        return new PainelOrcamento(atual, fixasAtual, new ProximoMesPainel(proximo, despesasProximo, faturas, receitasProximo),
+                inicio == null ? null : resumoDoMes(usuarioId, contas, inicio, hoje, fixasAtual));
+    }
+
+    /** Destaque do painel: ver {@link ResumoMesPainel}. Mesmas regras do saldo previsto de doMes. */
+    private ResumoMesPainel resumoDoMes(Integer usuarioId, List<ContaResponse> contas, LocalDate inicio, LocalDate hoje,
+            List<MovimentoResponse> fixasAtual) {
+        YearMonth atual = YearMonth.from(hoje);
+        LocalDate fim = atual.atEndOfMonth();
+        Set<Integer> diaADia = contas.stream().filter(c -> c.tipo().diaADia()).map(ContaResponse::id).collect(Collectors.toSet());
+        BigDecimal saldoHoje = soma(contas.stream().filter(c -> diaADia.contains(c.id())).map(ContaResponse::saldo).toList());
+        BigDecimal saldoFim = soma(contaService.saldosEm(usuarioId, fim).entrySet().stream()
+                .filter(e -> diaADia.contains(e.getKey())).map(Map.Entry::getValue).toList());
+
+        BigDecimal entra = BigDecimal.ZERO;
+        BigDecimal saiDespesas = BigDecimal.ZERO;
+        for (Movimento m : movimentoRepository.pendentes(usuarioId, inicio, fim)) {
+            if (m.getValor() == null) continue;
+            // Pendente marcado para sair/entrar numa poupança ou investimento não mexe aqui.
+            if (m.getConta() != null && !diaADia.contains(m.getConta().getId())) continue;
+            if (m.getTipo() == TipoMovimento.RECEITA) entra = entra.add(m.getValor());
+            else saiDespesas = saiDespesas.add(m.getValor());
+        }
+
+        BigDecimal saiFaturas = BigDecimal.ZERO;
+        BigDecimal faturasDoMes = BigDecimal.ZERO;
+        BigDecimal faturasPagas = BigDecimal.ZERO;
+        YearMonth mesInicio = YearMonth.from(inicio);
+        for (FaturaCalc f : faturas(usuarioId, mesInicio.isBefore(atual) ? mesInicio : atual, atual)) {
+            PagamentoFatura p = f.pagamento();
+            if (p == null && !f.vencimento().isBefore(inicio) && !f.vencimento().isAfter(fim)) saiFaturas = saiFaturas.add(f.total());
+            if (f.competencia().equals(atual)) {
+                faturasDoMes = faturasDoMes.add(p != null ? p.getValor() : f.total());
+                if (p != null) faturasPagas = faturasPagas.add(p.getValor());
+            }
+        }
+
+        BigDecimal contasDoMes = soma(fixasAtual.stream().map(MovimentoResponse::valor).toList()).add(faturasDoMes);
+        BigDecimal contasPagas = soma(fixasAtual.stream().filter(d -> efetivado(d, hoje)).map(MovimentoResponse::valor).toList())
+                .add(faturasPagas);
+        return new ResumoMesPainel(saldoHoje, entra, saiDespesas, saiFaturas,
+                saldoFim.add(entra).subtract(saiDespesas).subtract(saiFaturas), contasDoMes, contasPagas);
     }
 
     /**
