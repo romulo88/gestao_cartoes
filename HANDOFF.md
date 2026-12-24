@@ -950,3 +950,6 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Painel (24/12, pedido do Romulo): a linha "Fora da conta (poupança, investimento)" do destaque virou
   link para Bancos ("Ver em Bancos →"). Só frontend; tsc e lint; não vista no navegador.
 - Painel (24/12): a seção recolhida "Análises" passou a se chamar **Gráficos** (só o texto; a chave `painel.analises` do navegador continua).
+- Gastos (24/12, pedido do Romulo): dois botões no topo, **+ Cartão** (era "+ Nova compra") e
+  **+ Débito/Pix** (mesmo formulário do painel, `modo="debito"`); ao salvar, a lista recarrega. Só
+  frontend; tsc e lint; não vista no navegador.
