@@ -84,6 +84,15 @@ public class AdminController {
         adminService.excluir(admin.id(), id, req.email());
     }
 
+    /** Apaga tudo o que a pessoa cadastrou; a conta e o prazo ficam. {"email": "..."} confirma. */
+    @PostMapping("/{id}/zerar-dados")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void zerarDados(
+            @AuthenticationPrincipal UsuarioAutenticado admin, @PathVariable Integer id, @RequestBody ExcluirRequest req) {
+        adminService.exigirAdmin(admin.id());
+        adminService.zerarDados(admin.id(), id, req.email());
+    }
+
     public record ExcluirRequest(String email) {
     }
 }

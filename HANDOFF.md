@@ -930,3 +930,20 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   por cima da barra (z-40). Desktop sem mudança. Só frontend.
 - Verificado: tsc, lint; navegador 375 (barra, folha, Faturas pelo Mais, sem estouro) e 1280 (menu
   do topo como antes, sem a barra). NÃO testado num iPhone de verdade (área segura do fundo).
+
+## v45 - "Zerar dados" na Administração (23/12, pedido do Romulo)
+
+- Substitui o script SQL que ele rodava na VPS: botão **Zerar dados** em cada conta, com o e-mail da
+  conta digitado como confirmação (mesmo modal do Excluir, agora `ModalConfirmarEmail`). Não aparece
+  na própria conta nem na de outro admin; a API recusa também (400), e quem não é admin recebe 403.
+- `POST /api/admin/usuarios/{id}/zerar-dados` → `usuario/LimpezaDadosService.zerar` (uma transação,
+  tudo ou nada): apaga pagamentos de fatura, transferências, ajustes, movimentos, contas fixas,
+  compras (parcelas em cascata), assinaturas, cartões, contas, categorias e o link compartilhado, e
+  recria as categorias padrão. **Ficam**: cadastro, senha, prazo de acesso e aparelhos conectados.
+- ⚠️ Tabela nova com dados do usuário precisa entrar na lista `TABELAS` do serviço, na ordem das FKs.
+- O serviço não depende de admin: "inicialmente" só o admin vê; dá para oferecer ao próprio usuário
+  depois (Minha conta).
+- Sem migration. Verificado: `mvn test`, tsc, lint; API numa CÓPIA do banco local (`cartoes_teste`,
+  apagada): 403/401/400, as 11 tabelas zeradas (14 categorias padrão), dados dos outros usuários e
+  cadastro/senha/prazo iguais, telas da conta zerada respondem 200, repetir não duplica categorias;
+  navegador em 375 px pelo botão, sem estouro.

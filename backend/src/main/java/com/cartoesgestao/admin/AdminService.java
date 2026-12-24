@@ -6,6 +6,7 @@ import com.cartoesgestao.auth.ConfirmacaoEmailService;
 import com.cartoesgestao.common.ForbiddenException;
 import com.cartoesgestao.common.InvalidRequestException;
 import com.cartoesgestao.common.ResourceNotFoundException;
+import com.cartoesgestao.usuario.LimpezaDadosService;
 import com.cartoesgestao.usuario.RegraAcesso;
 import com.cartoesgestao.usuario.Usuario;
 import com.cartoesgestao.usuario.UsuarioRepository;
@@ -50,13 +51,16 @@ public class AdminService {
     private final UsuarioRepository usuarioRepository;
     private final AparelhoService aparelhoService;
     private final ConfirmacaoEmailService confirmacaoEmailService;
+    private final LimpezaDadosService limpezaDadosService;
     private final EntityManager em;
 
     public AdminService(
             UsuarioRepository usuarioRepository,
             AparelhoService aparelhoService,
             ConfirmacaoEmailService confirmacaoEmailService,
+            LimpezaDadosService limpezaDadosService,
             EntityManager em) {
+        this.limpezaDadosService = limpezaDadosService;
         this.confirmacaoEmailService = confirmacaoEmailService;
         this.usuarioRepository = usuarioRepository;
         this.aparelhoService = aparelhoService;
@@ -147,6 +151,17 @@ public class AdminService {
             throw new InvalidRequestException("Digite o e-mail da conta para confirmar a exclusão");
         }
         em.createNativeQuery("delete from usuarios where id_usuario = :id").setParameter("id", id).executeUpdate();
+    }
+
+    /** Apaga os dados e mantém a conta e o prazo. Mesma confirmação da exclusão (e-mail digitado). */
+    @Transactional
+    public void zerarDados(Integer adminId, Integer id, String emailConfirmacao) {
+        if (id.equals(adminId)) throw new InvalidRequestException("Você não pode zerar os dados da sua própria conta");
+        Usuario u = alvoDeAcaoDrastica(adminId, id, "zerar os dados de");
+        if (emailConfirmacao == null || !u.getEmail().equalsIgnoreCase(emailConfirmacao.trim())) {
+            throw new InvalidRequestException("Digite o e-mail da conta para confirmar");
+        }
+        limpezaDadosService.zerar(id);
     }
 
     private Usuario alvoDeAcaoDrastica(Integer adminId, Integer id, String acao) {
