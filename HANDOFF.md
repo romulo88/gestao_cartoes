@@ -953,3 +953,4 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Gastos (24/12, pedido do Romulo): dois botões no topo, **+ Cartão** (era "+ Nova compra") e
   **+ Débito/Pix** (mesmo formulário do painel, `modo="debito"`); ao salvar, a lista recarrega. Só
   frontend; tsc e lint; não vista no navegador.
+- Painel (24/12): essa linha virou "Em investimentos e poupanças: R$ X", com o link para Bancos no próprio valor (sublinhado), sem o "Ver em Bancos →".
