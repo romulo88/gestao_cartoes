@@ -947,3 +947,5 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   apagada): 403/401/400, as 11 tabelas zeradas (14 categorias padrão), dados dos outros usuários e
   cadastro/senha/prazo iguais, telas da conta zerada respondem 200, repetir não duplica categorias;
   navegador em 375 px pelo botão, sem estouro.
+- Painel (24/12, pedido do Romulo): a linha "Fora da conta (poupança, investimento)" do destaque virou
+  link para Bancos ("Ver em Bancos →"). Só frontend; tsc e lint; não vista no navegador.
