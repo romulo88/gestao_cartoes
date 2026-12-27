@@ -954,3 +954,8 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   **+ Débito/Pix** (mesmo formulário do painel, `modo="debito"`); ao salvar, a lista recarrega. Só
   frontend; tsc e lint; não vista no navegador.
 - Painel (24/12): essa linha virou "Em investimentos e poupanças: R$ X", com o link para Bancos no próprio valor (sublinhado), sem o "Ver em Bancos →".
+- Painel (27/12, pedido do Romulo): título "Por categoria" virou **Para onde foi**. No hint da
+  categoria, "+ N outros · ver todos" abre a lista inteira ali mesmo (com rolagem). Não leva para
+  Gastos de propósito: lá o filtro é pela data da compra e aqui pela fatura do mês - as parcelas de
+  compras antigas sumiriam e o total não bateria. Vale também no link compartilhado. Só frontend;
+  tsc, lint; componente visto no navegador em 375 px com dados fictícios (30, 9 e 3 itens).
