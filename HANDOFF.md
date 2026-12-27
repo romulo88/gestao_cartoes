@@ -959,3 +959,7 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   Gastos de propósito: lá o filtro é pela data da compra e aqui pela fatura do mês - as parcelas de
   compras antigas sumiriam e o total não bateria. Vale também no link compartilhado. Só frontend;
   tsc, lint; componente visto no navegador em 375 px com dados fictícios (30, 9 e 3 itens).
+- Bancos (27/12, pedido do Romulo): os cards viraram **lista** (`components/lista-contas.tsx`): padrão,
+  demais correntes, dinheiro, investimentos, poupanças; inativas no fim. Tocar na linha abre o
+  extrato; "Editar" à parte. "Desde / saldo inicial" saiu da lista (continua no Editar). Só frontend;
+  tsc, lint; lista vista no navegador em 375 e 1280 com contas fictícias.
