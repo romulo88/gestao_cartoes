@@ -963,3 +963,7 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   demais correntes, dinheiro, investimentos, poupanças; inativas no fim. Tocar na linha abre o
   extrato; "Editar" à parte. "Desde / saldo inicial" saiu da lista (continua no Editar). Só frontend;
   tsc, lint; lista vista no navegador em 375 e 1280 com contas fictícias.
+- Dinheiro no painel (27/12, pedido do Romulo): as contas Dinheiro JÁ entravam no saldo do dia a dia
+  (v20), mas a tela não dizia. Quem tem conta Dinheiro vê "Saldo em contas e dinheiro hoje" e, abaixo,
+  "contas R$ X · dinheiro R$ Y"; quem não tem, nada muda. Pílulas na ordem de Bancos. Meu mês: "Saldo
+  em contas e dinheiro". Nenhum cálculo mudou. Só frontend; tsc e lint; não visto no navegador.
