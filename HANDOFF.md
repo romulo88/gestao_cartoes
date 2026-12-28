@@ -991,3 +991,10 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   recadastro sem duplicar, 1º banco padrão, 2º não, saldo, zerar e excluir. Telas NÃO vistas no navegador.
 - Local: V14 ainda não aplicada (entra ao reiniciar a API); backup em
   `cartoes-gestao-backups\cartoes_gestao-antes-V14-*.sql`. Deploy: backend primeiro.
+
+- **Painel mais rápido (27/12, só frontend):** a página esperava `/api/faturas/atual` para só então pedir
+  `dashboard` e `faturas` (duas idas em fila, tela em branco). Agora pede os dois SEM `mes` (o backend já
+  assumia a fatura em aberto) e usa `competencia` da resposta como mês atual; a tela abre na hora com um
+  esqueleto. Medido com a API local e 220 ms simulados por chamada: dados principais de ~850 para ~555 ms.
+  No servidor cada chamada gasta 25-80 ms (144 compras): a latência até a VPS é o que pesa. Carteira
+  zerada continua escondida: a checagem é na tela, sem consulta, e não afeta o tempo.
