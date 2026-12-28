@@ -1,7 +1,7 @@
 package com.cartoesgestao.auth;
 
 import com.cartoesgestao.common.InvalidRequestException;
-import com.cartoesgestao.compartilhamento.TokenCompartilhamento;
+import com.cartoesgestao.security.TokenLink;
 import com.cartoesgestao.notificacao.EmailService;
 import com.cartoesgestao.usuario.Usuario;
 import com.cartoesgestao.usuario.UsuarioRepository;
@@ -60,10 +60,10 @@ public class RedefinicaoSenhaService {
         LocalDateTime agora = LocalDateTime.now();
         if (repository.countByUsuarioIdAndCreatedAtAfter(u.getId(), agora.minusHours(1)) >= MAX_POR_HORA) return;
 
-        String token = TokenCompartilhamento.gerar();
+        String token = TokenLink.gerar();
         RedefinicaoSenha r = new RedefinicaoSenha();
         r.setUsuarioId(u.getId());
-        r.setTokenHash(TokenCompartilhamento.hash(token));
+        r.setTokenHash(TokenLink.hash(token));
         r.setExpiraEm(agora.plusMinutes(VALIDADE_MINUTOS));
         repository.save(r);
 
@@ -74,8 +74,8 @@ public class RedefinicaoSenhaService {
 
     @Transactional
     public void redefinir(String token, String novaSenha) {
-        if (!TokenCompartilhamento.formatoValido(token)) throw new InvalidRequestException(LINK_INVALIDO);
-        RedefinicaoSenha r = repository.findByTokenHash(TokenCompartilhamento.hash(token))
+        if (!TokenLink.formatoValido(token)) throw new InvalidRequestException(LINK_INVALIDO);
+        RedefinicaoSenha r = repository.findByTokenHash(TokenLink.hash(token))
                 .filter(x -> x.getUsadoEm() == null && x.getExpiraEm().isAfter(LocalDateTime.now()))
                 .orElseThrow(() -> new InvalidRequestException(LINK_INVALIDO));
         Usuario u = usuarioRepository.findById(r.getUsuarioId()).orElseThrow(() -> new InvalidRequestException(LINK_INVALIDO));

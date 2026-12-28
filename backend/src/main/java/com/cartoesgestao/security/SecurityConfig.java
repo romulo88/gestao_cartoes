@@ -53,9 +53,6 @@ public class SecurityConfig {
                                 // (validado em AparelhoService), não há JWT ainda.
                                 "/api/auth/aparelho/renovar",
                                 "/api/auth/aparelho/sair",
-                                // Painel somente leitura via link (token próprio no header,
-                                // validado em CompartilhamentoService.resolver).
-                                "/api/publico/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",

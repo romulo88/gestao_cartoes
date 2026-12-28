@@ -157,22 +157,6 @@ Mesmo controle do Commander/condomínio, com uma opção a mais por ser de uso p
   **Minha conta → Aparelhos conectados** lista e desconecta um ou todos. **Trocar a senha
   desconecta todos** (este aparelho segue logado até a inatividade). Máx. 20 por usuário.
 
-## Compartilhar o painel (link somente leitura)
-
-Em **Minha conta → Compartilhar painel** o usuário cria links com nome ("Esposa") para
-alguém ver o painel **sem login e sem alterar nada** (`backend/.../compartilhamento/`,
-página `frontend/src/app/ver`).
-
-- Link: `https://<site>/ver#<token>`. O token (256 bits aleatórios, base64url) vai **depois
-  do `#`**: o navegador não manda o fragmento ao servidor, então ele não cai em log de
-  acesso. A página lê o fragmento e manda o token no header `X-Painel-Token`.
-- O banco guarda só o **SHA-256** do token. Por isso o link aparece uma única vez, na
-  criação; perdeu = revoga e cria outro. Revogar apaga a linha e corta o acesso na hora.
-- `/api/publico/painel/{info,dashboard,faturas}`: só GET, só o que o painel mostra (as
-  faturas servem ao hint das categorias). Token inválido/revogado = 404. O token do link
-  não serve como JWT na API privada. Um link só por usuário (passa para quem quiser; se vazar, revoga e cria outro).
-- Página `/ver` com `noindex` e `no-referrer`; sem menu nem links para telas logadas.
-
 ## API
 
 | Método | Caminho | |
@@ -203,8 +187,6 @@ página `frontend/src/app/ver`).
 | GET | `/api/orcamento?mes=2026-12` | tela do mês (gera as contas fixas pendentes antes) |
 | GET | `/api/orcamento/painel` | cards do painel: despesas mensais do mês de hoje e "Já devo em" do seguinte |
 | POST/DELETE | `/api/orcamento/faturas/{cartaoId}/{mes}/pagamento` | pagar fatura / desfazer |
-| GET/POST/DELETE | `/api/compartilhamentos` | links do painel; o POST devolve o token uma única vez |
-| GET | `/api/publico/painel/{info,dashboard,faturas}` | **sem login**, header `X-Painel-Token` |
 | GET | `/api/faturas?mes=2026-12` | uma fatura por cartão, com os itens (`fixa` por item e `totalFixo`: despesas fixas, para o "Ocultar fixos") |
 | GET | `/api/dashboard?mes=2026-12` | totais, limites, categorias, série de 13 meses |
 

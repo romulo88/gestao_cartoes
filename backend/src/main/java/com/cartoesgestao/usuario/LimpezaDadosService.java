@@ -31,8 +31,7 @@ public class LimpezaDadosService {
             "recorrencias",
             "cartoes",
             "contas",
-            "categorias",
-            "compartilhamentos");
+            "categorias");
 
     private final EntityManager em;
     private final CategoriaService categoriaService;

@@ -1,4 +1,4 @@
-package com.cartoesgestao.compartilhamento;
+package com.cartoesgestao.security;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -8,11 +8,11 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /** Geração e hash dos tokens de link (sem Spring, testável isolado). */
-public final class TokenCompartilhamento {
+public final class TokenLink {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private TokenCompartilhamento() {
+    private TokenLink() {
     }
 
     /** 32 bytes aleatórios (256 bits) em base64url sem padding: 43 caracteres, seguros na URL. */

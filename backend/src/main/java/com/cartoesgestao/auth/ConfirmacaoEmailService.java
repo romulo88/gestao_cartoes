@@ -1,7 +1,7 @@
 package com.cartoesgestao.auth;
 
 import com.cartoesgestao.common.InvalidRequestException;
-import com.cartoesgestao.compartilhamento.TokenCompartilhamento;
+import com.cartoesgestao.security.TokenLink;
 import com.cartoesgestao.notificacao.EmailService;
 import com.cartoesgestao.usuario.RegraAcesso;
 import com.cartoesgestao.usuario.Usuario;
@@ -51,10 +51,10 @@ public class ConfirmacaoEmailService {
         LocalDateTime agora = LocalDateTime.now();
         if (repository.countByUsuarioIdAndCreatedAtAfter(u.getId(), agora.minusHours(1)) >= MAX_POR_HORA) return;
 
-        String token = TokenCompartilhamento.gerar();
+        String token = TokenLink.gerar();
         ConfirmacaoEmail c = new ConfirmacaoEmail();
         c.setUsuarioId(u.getId());
-        c.setTokenHash(TokenCompartilhamento.hash(token));
+        c.setTokenHash(TokenLink.hash(token));
         c.setExpiraEm(agora.plusHours(VALIDADE_HORAS));
         repository.save(c);
 
@@ -72,8 +72,8 @@ public class ConfirmacaoEmailService {
     /** Link aberto: marca o e-mail como confirmado e devolve a conta (o controller já loga). */
     @Transactional
     public Usuario confirmar(String token) {
-        if (!TokenCompartilhamento.formatoValido(token)) throw new InvalidRequestException(LINK_INVALIDO);
-        ConfirmacaoEmail c = repository.findByTokenHash(TokenCompartilhamento.hash(token))
+        if (!TokenLink.formatoValido(token)) throw new InvalidRequestException(LINK_INVALIDO);
+        ConfirmacaoEmail c = repository.findByTokenHash(TokenLink.hash(token))
                 .filter(x -> x.getUsadoEm() == null && x.getExpiraEm().isAfter(LocalDateTime.now()))
                 .orElseThrow(() -> new InvalidRequestException(LINK_INVALIDO));
         Usuario u = usuarioRepository.findById(c.getUsuarioId()).orElseThrow(() -> new InvalidRequestException(LINK_INVALIDO));

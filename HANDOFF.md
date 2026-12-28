@@ -1016,3 +1016,14 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   "Mais" do celular; a dica com o e-mail também saiu. Privacidade: a tela mostra valores e não deve dizer de
   quem são. Nome e e-mail seguem só em Minha conta; o link compartilhado (`/ver`) ainda diz "Painel de <nome>".
 - Meu mês: o card de saldo perdeu a linha "hoje · N conta(s)…"; o "hoje" foi para o título.
+
+## v48 - fim do link compartilhado (28/12, decisão do Romulo)
+
+- Motivo: abria os gastos sem senha e não vencia; o app instalado em vários aparelhos já atende a família.
+- Saíram: pacote `compartilhamento`, `/api/compartilhamentos`, `/api/publico/**` (SecurityConfig), a página
+  `/ver`, o card de Minha conta e `somenteLeitura` do `PainelVisao`. `V16__remove_compartilhamentos.sql`
+  apaga a tabela e os links: depois dela, a versão anterior do backend NÃO sobe (rollback pede restaurar backup).
+- O gerador/hash de tokens virou `security/TokenLink` (usado em Manter conectado, confirmação e senha).
+- Política de privacidade: "na engrenagem, no topo" e data 28/12. Se um dia voltar: só leitura COM prazo.
+- Verificado: `mvn test`, tsc, lint; numa cópia do banco (apagada), V16 aplicada, rotas do link sem acesso
+  (401) e "Zerar dados" ok; `/ver` = 404. Depois de apagar uma página, rodar `next typegen` antes do tsc.

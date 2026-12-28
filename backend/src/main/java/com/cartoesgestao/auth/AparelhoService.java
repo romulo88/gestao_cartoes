@@ -2,7 +2,7 @@ package com.cartoesgestao.auth;
 
 import com.cartoesgestao.common.ResourceNotFoundException;
 import com.cartoesgestao.common.UnauthorizedException;
-import com.cartoesgestao.compartilhamento.TokenCompartilhamento;
+import com.cartoesgestao.security.TokenLink;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.slf4j.Logger;
@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * "Manter conectado": token de APARELHO de 30 dias (janela deslizante desde o último uso)
  * que só serve para pedir um token de acesso novo - o de acesso continua de 15 min. Mesmo
- * gerador/hash dos links de compartilhamento (256 bits aleatórios, banco só com SHA-256).
+ * gerador/hash dos links de e-mail (256 bits aleatórios, banco só com SHA-256).
  */
 @Service
 public class AparelhoService {
@@ -39,11 +39,11 @@ public class AparelhoService {
         List<AparelhoConectado> existentes = repository.findByUsuarioIdOrderByUltimoUsoDesc(usuarioId);
         for (int i = MAX_POR_USUARIO - 1; i < existentes.size(); i++) repository.delete(existentes.get(i));
 
-        String token = TokenCompartilhamento.gerar();
+        String token = TokenLink.gerar();
         LocalDateTime agora = LocalDateTime.now();
         AparelhoConectado a = new AparelhoConectado();
         a.setUsuarioId(usuarioId);
-        a.setTokenHash(TokenCompartilhamento.hash(token));
+        a.setTokenHash(TokenLink.hash(token));
         a.setDescricao(RegraAparelho.descrever(userAgent));
         a.setUltimoUso(agora);
         a.setExpiraEm(agora.plusDays(DIAS_CONECTADO));
@@ -56,8 +56,8 @@ public class AparelhoService {
     // noRollbackFor: o 401 de token vencido não pode desfazer o delete do aparelho vencido.
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public AparelhoConectado usar(String token) {
-        if (!TokenCompartilhamento.formatoValido(token)) throw invalido();
-        AparelhoConectado a = repository.findByTokenHash(TokenCompartilhamento.hash(token)).orElseThrow(this::invalido);
+        if (!TokenLink.formatoValido(token)) throw invalido();
+        AparelhoConectado a = repository.findByTokenHash(TokenLink.hash(token)).orElseThrow(this::invalido);
         LocalDateTime agora = LocalDateTime.now();
         if (a.getExpiraEm().isBefore(agora)) {
             repository.delete(a);
@@ -71,8 +71,8 @@ public class AparelhoService {
     /** "Sair" num aparelho conectado: apaga no servidor. Idempotente (token já apagado = ok). */
     @Transactional
     public void sair(String token) {
-        if (!TokenCompartilhamento.formatoValido(token)) return;
-        repository.findByTokenHash(TokenCompartilhamento.hash(token)).ifPresent(repository::delete);
+        if (!TokenLink.formatoValido(token)) return;
+        repository.findByTokenHash(TokenLink.hash(token)).ifPresent(repository::delete);
     }
 
     @Transactional(readOnly = true)
