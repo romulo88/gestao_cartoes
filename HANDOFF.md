@@ -967,3 +967,4 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   (v20), mas a tela não dizia. Quem tem conta Dinheiro vê "Saldo em contas e dinheiro hoje" e, abaixo,
   "contas R$ X · dinheiro R$ Y"; quem não tem, nada muda. Pílulas na ordem de Bancos. Meu mês: "Saldo
   em contas e dinheiro". Nenhum cálculo mudou. Só frontend; tsc e lint; não visto no navegador.
+- Ajuste (27/12, Romulo): os textos dizem "contas **correntes**": "Saldo em contas correntes e dinheiro hoje" / "contas correntes R$ X · dinheiro R$ Y"; sem conta Dinheiro, "Saldo nas contas correntes". Vale no Painel e em Meu mês.
