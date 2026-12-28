@@ -968,3 +968,4 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   "contas R$ X · dinheiro R$ Y"; quem não tem, nada muda. Pílulas na ordem de Bancos. Meu mês: "Saldo
   em contas e dinheiro". Nenhum cálculo mudou. Só frontend; tsc e lint; não visto no navegador.
 - Ajuste (27/12, Romulo): os textos dizem "contas **correntes**": "Saldo em contas correntes e dinheiro hoje" / "contas correntes R$ X · dinheiro R$ Y"; sem conta Dinheiro, "Saldo nas contas correntes". Vale no Painel e em Meu mês.
+- "Dinheiro" virou **Carteira** nas telas (27/12, ideia do Romulo): tipo da conta em Bancos (no formulário, "Carteira (dinheiro em espécie)") e saldos do Painel e de Meu mês. Código, API e banco continuam `DINHEIRO`.
