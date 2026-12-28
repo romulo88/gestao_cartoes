@@ -969,3 +969,7 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   em contas e dinheiro". Nenhum cálculo mudou. Só frontend; tsc e lint; não visto no navegador.
 - Ajuste (27/12, Romulo): os textos dizem "contas **correntes**": "Saldo em contas correntes e dinheiro hoje" / "contas correntes R$ X · dinheiro R$ Y"; sem conta Dinheiro, "Saldo nas contas correntes". Vale no Painel e em Meu mês.
 - "Dinheiro" virou **Carteira** nas telas (27/12, ideia do Romulo): tipo da conta em Bancos (no formulário, "Carteira (dinheiro em espécie)") e saldos do Painel e de Meu mês. Código, API e banco continuam `DINHEIRO`.
+- Assinaturas (27/12, pedido do Romulo): os cards viraram **lista** (`components/lista-assinaturas.tsx`),
+  pela próxima cobrança; pausadas/encerradas no fim. Tocar na linha abre a edição. O "até dd/mm" saiu
+  da lista (continua na edição) e a fatura só aparece no desktop. Só frontend; tsc, lint; lista vista
+  no navegador em 375 e 1280 com dados fictícios.
