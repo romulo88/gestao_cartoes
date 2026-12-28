@@ -1011,3 +1011,8 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - `V15__carteira_sempre_ativa.sql`: reativa a carteira de quem a desativou e cria para quem não tem
   (nome "Carteira (dinheiro em espécie)" se "Carteira" já é de outra conta).
 - Verificado: `mvn test`, tsc, lint, regras e V15 numa cópia do banco (apagada), telas a 375 px.
+
+- **Sem nome no topo (28/12, pedido do Romulo):** engrenagem ("Minha conta") no lugar do nome, no topo e no
+  "Mais" do celular; a dica com o e-mail também saiu. Privacidade: a tela mostra valores e não deve dizer de
+  quem são. Nome e e-mail seguem só em Minha conta; o link compartilhado (`/ver`) ainda diz "Painel de <nome>".
+- Meu mês: o card de saldo perdeu a linha "hoje · N conta(s)…"; o "hoje" foi para o título.
