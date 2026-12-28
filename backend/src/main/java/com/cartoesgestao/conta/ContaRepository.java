@@ -26,10 +26,6 @@ public interface ContaRepository extends JpaRepository<Conta, Integer> {
     @Query("update Conta c set c.padrao = false where c.usuarioId = :usuarioId and c.padrao = true")
     void limparPadrao(@Param("usuarioId") Integer usuarioId);
 
-    /** Data mais antiga de saldo inicial: antes dela nada é "controlado" (não fica atrasado). */
-    @Query("select min(c.dataSaldoInicial) from Conta c where c.usuarioId = :usuarioId")
-    LocalDate inicioDoControle(@Param("usuarioId") Integer usuarioId);
-
     /**
      * Saldo de cada conta do usuário no fim do dia {@code ate}: [id_conta, saldo]. Só conta o
      * que aconteceu a partir da data do saldo inicial. Pago/recebido usa a data do pagamento,

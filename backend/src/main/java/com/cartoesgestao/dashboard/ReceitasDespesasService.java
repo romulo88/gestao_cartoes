@@ -99,8 +99,7 @@ public class ReceitasDespesasService {
         YearMonth atual = YearMonth.from(hoje);
         List<ContaResponse> contas = contaService.listar(usuarioId);
         Set<Integer> diaADia = contas.stream().filter(c -> c.tipo().diaADia()).map(ContaResponse::id).collect(Collectors.toSet());
-        LocalDate inicioControle = contas.stream().map(ContaResponse::dataSaldoInicial).filter(d -> d != null)
-                .min(Comparator.naturalOrder()).orElse(null);
+        LocalDate inicioControle = ContaService.inicioDoControle(contas);
 
         YearMonth primeiro = atual.minusMonths(MESES_ATRAS);
         if (inicioControle != null && YearMonth.from(inicioControle).isAfter(primeiro)) primeiro = YearMonth.from(inicioControle);

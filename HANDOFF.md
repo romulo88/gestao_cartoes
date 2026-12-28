@@ -973,3 +973,21 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   pela próxima cobrança; pausadas/encerradas no fim. Tocar na linha abre a edição. O "até dd/mm" saiu
   da lista (continua na edição) e a fatura só aparece no desktop. Só frontend; tsc, lint; lista vista
   no navegador em 375 e 1280 com dados fictícios.
+
+## v46 - conta Carteira para todos (27/12, pedido do Romulo)
+
+- Migration `V14__carteira_para_todos.sql`: cria a conta "Carteira" (tipo DINHEIRO, saldo 0, data de
+  hoje em São Paulo, não padrão) para quem não tem conta DINHEIRO. Quem já tem outra conta com o NOME
+  "Carteira" fica de fora (nome é único por usuário). Só insere.
+- Conta nova nasce com ela (`ContaService.criarCarteira`, chamado no cadastro) e "Zerar dados" também a
+  recria. Quem não quiser pode excluir ou desativar; não volta sozinha. Conta no limite de 10.
+- **Carteira sem uso** (`carteiraSemUso`: DINHEIRO, saldo inicial 0 e saldo 0) não atrapalha:
+  não define o início do controle (senão contas anteriores ao cadastro dos bancos virariam
+  "atrasadas"), a primeira conta de banco continua nascendo padrão, o convite para cadastrar contas
+  continua no Painel/Meu mês/Bancos, e "Carteira R$ 0,00" não aparece no Painel nem em Meu mês (só em
+  Bancos). `ContaRepository.inicioDoControle` saiu; a regra é `ContaService.inicioDoControle(List)`.
+- Verificado: `mvn test` (+ `InicioDoControleTest`), tsc, lint; V14 e os serviços numa CÓPIA do banco local
+  (`cartoes_teste`, apagada): 8 usuários com exatamente 1 conta DINHEIRO e a padrão intacta; cadastro,
+  recadastro sem duplicar, 1º banco padrão, 2º não, saldo, zerar e excluir. Telas NÃO vistas no navegador.
+- Local: V14 ainda não aplicada (entra ao reiniciar a API); backup em
+  `cartoes-gestao-backups\cartoes_gestao-antes-V14-*.sql`. Deploy: backend primeiro.

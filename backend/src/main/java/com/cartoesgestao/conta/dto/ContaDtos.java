@@ -42,6 +42,11 @@ public final class ContaDtos {
             return new ContaResponse(c.getId(), c.getNome(), c.getTipo(), c.getTitular(), c.getSaldoInicial(),
                     c.getDataSaldoInicial(), c.getPadrao(), c.getCor(), c.getAtiva(), saldo);
         }
+
+        /** Carteira que ninguém usou ainda (toda conta nova nasce com uma, zerada). */
+        public boolean carteiraSemUso() {
+            return tipo == TipoConta.DINHEIRO && saldoInicial.signum() == 0 && saldo.signum() == 0;
+        }
     }
 
     public record TransferenciaRequest(

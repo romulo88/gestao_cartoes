@@ -6,6 +6,7 @@ import com.cartoesgestao.auth.dto.LoginRequest;
 import com.cartoesgestao.auth.dto.SessaoResponse;
 import com.cartoesgestao.auth.dto.TrocarSenhaRequest;
 import com.cartoesgestao.categoria.CategoriaService;
+import com.cartoesgestao.conta.ContaService;
 import com.cartoesgestao.common.ConflictException;
 import com.cartoesgestao.common.ForbiddenException;
 import com.cartoesgestao.common.InvalidRequestException;
@@ -28,6 +29,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final CategoriaService categoriaService;
+    private final ContaService contaService;
     private final AparelhoService aparelhoService;
     private final ConfirmacaoEmailService confirmacaoEmailService;
 
@@ -36,18 +38,20 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             CategoriaService categoriaService,
+            ContaService contaService,
             AparelhoService aparelhoService,
             ConfirmacaoEmailService confirmacaoEmailService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.categoriaService = categoriaService;
+        this.contaService = contaService;
         this.aparelhoService = aparelhoService;
         this.confirmacaoEmailService = confirmacaoEmailService;
     }
 
     /**
-     * Autocadastro aberto (é um SaaS): cria a conta com as categorias padrão e manda o link de
+     * Autocadastro aberto (é um SaaS): cria a conta com as categorias padrão e a Carteira e manda o link de
      * confirmação. NÃO loga: a conta só entra depois de confirmar o e-mail (V12). E-mail já
      * cadastrado mas nunca confirmado: aceita de novo (nome e senha novos) e reenvia o link -
      * senão quem digitou o e-mail de outra pessoa travaria aquele e-mail para sempre.
@@ -68,7 +72,10 @@ public class AuthService {
         usuario.setNome(req.nome().trim());
         usuario.setSenhaHash(passwordEncoder.encode(req.senha()));
         usuarioRepository.save(usuario);
-        if (nova) categoriaService.criarPadrao(usuario.getId());
+        if (nova) {
+            categoriaService.criarPadrao(usuario.getId());
+            contaService.criarCarteira(usuario.getId());
+        }
         confirmacaoEmailService.enviar(usuario);
         return new CadastroResponse(email);
     }

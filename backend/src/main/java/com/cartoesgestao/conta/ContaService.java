@@ -80,10 +80,23 @@ public class ContaService {
         return repository.findByUsuarioIdAndPadraoTrue(usuarioId);
     }
 
-    /** Data a partir da qual o orçamento é controlado (menor saldo inicial). Nulo = sem contas. */
+    /** Ver {@link #inicioDoControle(List)}. */
     @Transactional(readOnly = true)
     public LocalDate inicioDoControle(Integer usuarioId) {
-        return repository.inicioDoControle(usuarioId);
+        return inicioDoControle(listar(usuarioId));
+    }
+
+    /**
+     * Data a partir da qual o orçamento é controlado (menor saldo inicial): antes dela nada fica
+     * "atrasado". A Carteira automática sem uso não conta - ela nasce no cadastro, antes de a
+     * pessoa informar os bancos. Nulo = ainda sem contas.
+     */
+    public static LocalDate inicioDoControle(List<ContaResponse> contas) {
+        return contas.stream()
+                .filter(c -> !c.carteiraSemUso() && c.dataSaldoInicial() != null)
+                .map(ContaResponse::dataSaldoInicial)
+                .min(Comparator.naturalOrder())
+                .orElse(null);
     }
 
     /** Teto de contas por usuário (ativas e inativas: as inativas guardam o histórico). Decisão do
@@ -92,7 +105,20 @@ public class ContaService {
 
     // ---------- CRUD ----------
 
-    /** A primeira conta já nasce padrão. */
+    /** Conta "Carteira" (dinheiro em espécie) de toda conta nova, zerada. Não é a padrão. */
+    @Transactional
+    public void criarCarteira(Integer usuarioId) {
+        Conta c = new Conta();
+        c.setUsuarioId(usuarioId);
+        c.setNome("Carteira");
+        c.setTipo(TipoConta.DINHEIRO);
+        c.setSaldoInicial(BigDecimal.ZERO);
+        c.setDataSaldoInicial(LocalDate.now());
+        c.setCor("#1baf7a");
+        repository.save(c);
+    }
+
+    /** A primeira conta já nasce padrão (a Carteira automática não conta como primeira). */
     @Transactional
     public ContaResponse criar(Integer usuarioId, ContaRequest req) {
         long existentes = repository.countByUsuarioId(usuarioId);
@@ -102,7 +128,7 @@ public class ContaService {
         if (repository.existsByUsuarioIdAndNomeIgnoreCase(usuarioId, req.nome().trim())) {
             throw new ConflictException("Você já tem uma conta com esse nome");
         }
-        boolean primeira = existentes == 0;
+        boolean primeira = listar(usuarioId).stream().allMatch(c -> c.carteiraSemUso() && !c.padrao());
         boolean padrao = primeira || Boolean.TRUE.equals(req.padrao());
         // Antes de carregar/criar a entidade: o update em massa limpa o contexto.
         if (padrao) repository.limparPadrao(usuarioId);

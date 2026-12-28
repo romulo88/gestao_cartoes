@@ -96,9 +96,8 @@ public class OrcamentoService {
 
         List<ContaResponse> contas = contaService.listar(usuarioId);
         // Início do controle e conta padrão saem da lista já carregada (antes eram 2 consultas
-        // a mais): mesma regra de ContaRepository.inicioDoControle e findByUsuarioIdAndPadraoTrue.
-        LocalDate inicio = contas.stream().map(ContaResponse::dataSaldoInicial).filter(d -> d != null)
-                .min(Comparator.naturalOrder()).orElse(null);
+        // a mais): mesma regra de findByUsuarioIdAndPadraoTrue.
+        LocalDate inicio = ContaService.inicioDoControle(contas);
         Ref padrao = contas.stream().filter(ContaResponse::padrao).findFirst()
                 .map(c -> new Ref(c.id(), c.nome(), c.cor())).orElse(null);
         // Saldo do orçamento = só contas do dia a dia (corrente + dinheiro); poupança e
@@ -212,9 +211,7 @@ public class OrcamentoService {
 
         LocalDate hoje = LocalDate.now();
         List<ContaResponse> contas = contaService.listar(usuarioId);
-        // Mesma regra de doMes (e de ContaRepository.inicioDoControle), sem consulta a mais.
-        LocalDate inicio = contas.stream().map(ContaResponse::dataSaldoInicial).filter(d -> d != null)
-                .min(Comparator.naturalOrder()).orElse(null);
+        LocalDate inicio = ContaService.inicioDoControle(contas);
         YearMonth atual = YearMonth.from(hoje);
         YearMonth proximo = atual.plusMonths(1);
 
