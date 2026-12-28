@@ -142,7 +142,9 @@ public class ContaService {
 
     @Transactional
     public ContaResponse atualizar(Integer usuarioId, Integer id, ContaRequest req) {
-        buscar(usuarioId, id);
+        Conta antes = buscar(usuarioId, id);
+        boolean seguiriaCarteira = req.tipo() == TipoConta.DINHEIRO && !Boolean.FALSE.equals(req.ativa());
+        if (!seguiriaCarteira && unicaCarteira(antes)) throw carteiraObrigatoria();
         if (repository.existsByUsuarioIdAndNomeIgnoreCaseAndIdNot(usuarioId, req.nome().trim(), id)) {
             throw new ConflictException("Você já tem uma conta com esse nome");
         }
@@ -155,10 +157,25 @@ public class ContaService {
         return ContaResponse.de(c, saldosEm(usuarioId, LocalDate.now()).get(c.getId()));
     }
 
+    /**
+     * Única conta DINHEIRO ativa do usuário: não pode ser excluída, desativada nem mudar de tipo.
+     * Decisão do Romulo: dinheiro vivo também é para ser controlado. Uma segunda carteira pode sair.
+     */
+    private boolean unicaCarteira(Conta conta) {
+        return conta.getTipo() == TipoConta.DINHEIRO && conta.getAtiva()
+                && repository.findByUsuarioIdOrderByAtivaDescNomeAsc(conta.getUsuarioId()).stream()
+                        .noneMatch(c -> !c.getId().equals(conta.getId()) && c.getTipo() == TipoConta.DINHEIRO && c.getAtiva());
+    }
+
+    private static ConflictException carteiraObrigatoria() {
+        return new ConflictException("A Carteira controla o dinheiro em espécie e não pode ser excluída, desativada nem mudar de tipo.");
+    }
+
     /** Só sem histórico; com pagamentos/transferências, o caminho é desativar. */
     @Transactional
     public void excluir(Integer usuarioId, Integer id) {
         Conta c = buscar(usuarioId, id);
+        if (unicaCarteira(c)) throw carteiraObrigatoria();
         if (repository.temHistorico(id)) {
             throw new ConflictException("Essa conta já tem pagamentos ou transferências. Desative-a em vez de excluir.");
         }

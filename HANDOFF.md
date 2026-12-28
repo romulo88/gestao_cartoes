@@ -998,3 +998,16 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   esqueleto. Medido com a API local e 220 ms simulados por chamada: dados principais de ~850 para ~555 ms.
   No servidor cada chamada gasta 25-80 ms (144 compras): a latência até a VPS é o que pesa. Carteira
   zerada continua escondida: a checagem é na tela, sem consulta, e não afeta o tempo.
+
+## v47 - Carteira obrigatória e sempre à vista (28/12, decisão do Romulo)
+
+- Motivo: todo mundo usa dinheiro vivo; escondida, a pessoa acharia que não é para controlar. **Substitui
+  o que a v46 diz sobre esconder a Carteira zerada e poder excluí-la.**
+- Painel e Meu mês mostram a Carteira sempre, mesmo com R$ 0,00 (inclusive no convite de quem ainda não
+  tem banco). `carteiraSemUso` continua valendo só para o início do controle, a conta padrão e o convite.
+- `ContaService.unicaCarteira`: a única conta DINHEIRO ativa não pode ser excluída, desativada nem mudar
+  de tipo (409); nome, cor, titular e saldo mudam à vontade. Uma segunda carteira pode sair. A tela de
+  Bancos esconde Excluir/Ativa e trava o tipo.
+- `V15__carteira_sempre_ativa.sql`: reativa a carteira de quem a desativou e cria para quem não tem
+  (nome "Carteira (dinheiro em espécie)" se "Carteira" já é de outra conta).
+- Verificado: `mvn test`, tsc, lint, regras e V15 numa cópia do banco (apagada), telas a 375 px.
