@@ -1031,3 +1031,4 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - **Ícones nos botões de lançar (28/12):** `components/rotulo-acao.tsx` no lugar de "+"/"⇄" em Painel, Gastos,
   Meu mês e Bancos. Escolha do Romulo: seta vermelha reta para baixo = sai, verde reta para cima = entra (diagonal incomodou), azul = transferir;
   Cartão sem cor. Botões "+ Nova conta/categoria/assinatura/cartão" continuam com "+" (são cadastros).
+  O mesmo ícone aparece ao lado do título do formulário que cada botão abre (`Modal icone=`, `IconeAcao`), também ao editar.
