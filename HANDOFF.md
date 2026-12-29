@@ -1027,3 +1027,7 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
 - Política de privacidade: "na engrenagem, no topo" e data 28/12. Se um dia voltar: só leitura COM prazo.
 - Verificado: `mvn test`, tsc, lint; numa cópia do banco (apagada), V16 aplicada, rotas do link sem acesso
   (401) e "Zerar dados" ok; `/ver` = 404. Depois de apagar uma página, rodar `next typegen` antes do tsc.
+
+- **Ícones nos botões de lançar (28/12):** `components/rotulo-acao.tsx` no lugar de "+"/"⇄" em Painel, Gastos,
+  Meu mês e Bancos. Escolha do Romulo: vermelho descendo = sai, verde subindo = entra, azul = transferir;
+  Cartão sem cor. Botões "+ Nova conta/categoria/assinatura/cartão" continuam com "+" (são cadastros).
