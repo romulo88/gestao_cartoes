@@ -1029,5 +1029,5 @@ Portado do condomínio-gestao (v199), menos a senha por conversa privada (não e
   (401) e "Zerar dados" ok; `/ver` = 404. Depois de apagar uma página, rodar `next typegen` antes do tsc.
 
 - **Ícones nos botões de lançar (28/12):** `components/rotulo-acao.tsx` no lugar de "+"/"⇄" em Painel, Gastos,
-  Meu mês e Bancos. Escolha do Romulo: vermelho descendo = sai, verde subindo = entra, azul = transferir;
+  Meu mês e Bancos. Escolha do Romulo: seta vermelha reta para baixo = sai, verde reta para cima = entra (diagonal incomodou), azul = transferir;
   Cartão sem cor. Botões "+ Nova conta/categoria/assinatura/cartão" continuam com "+" (são cadastros).
